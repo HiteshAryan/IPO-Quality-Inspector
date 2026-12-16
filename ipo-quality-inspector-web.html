@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>IPO Quality Inspector — Uncover the Truth Before the Market Does</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#eef1f6; --bg2:#e3e8f0; --panel:#ffffff; --panel2:#f4f6fa; --ink:#101c2e; --ink2:#43536b; --ink3:#6b7a90;
+  --line:#ccd5e2; --line2:#b3c0d4;
+  --navy:#0b1c33; --navy2:#12294a;
+  --blue:#0f6bff; --blue-d:#0a4fc0; --blue-soft:#dceaff;
+  --red:#d92d20; --red-soft:#fdeceb; --red-ink:#8f1d14;
+  --amber:#b54708; --amber-soft:#fef3e2;
+  --green:#067647; --green-soft:#e6f4ec; --green-bright:#12b76a;
+  --gold:#b54708;
+  --shadow:0 1px 2px rgba(11,28,51,.07),0 8px 24px -12px rgba(11,28,51,.18);
+  --radius:10px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#081426; --bg2:#0a1a30; --panel:#0e2138; --panel2:#0b1c33; --ink:#e8eef7; --ink2:#aebdd2; --ink3:#7e90ab;
+    --line:#22395a; --line2:#2f4a73;
+    --blue:#4d94ff; --blue-d:#2f7bef; --blue-soft:#16335c;
+    --red:#ff6b5e; --red-soft:#3d1712; --red-ink:#ffb3ab;
+    --amber:#fdb022; --amber-soft:#3a2a08;
+    --green:#32d583; --green-soft:#0d2f22; --green-bright:#12b76a;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 10px 28px -12px rgba(0,0,0,.55);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+h1,h2,h3{font-family:"IBM Plex Serif",Georgia,serif;line-height:1.15;margin:0}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+
+/* ---------- Masthead ---------- */
+.masthead{background:var(--navy);color:#e8eef7;border-bottom:4px solid var(--blue)}
+.masthead-in{max-width:1180px;margin:0 auto;padding:26px 20px 20px}
+.firm{font-family:"IBM Plex Mono",monospace;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#8fb6f5}
+.masthead h1{font-size:clamp(1.9rem,4.5vw,3rem);color:#fff;margin:6px 0 4px}
+.tagline{font-family:"IBM Plex Serif",serif;font-style:italic;font-size:clamp(1rem,2.2vw,1.25rem);color:#c3d5f2;margin:0}
+.hud{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.hud .cell{background:var(--navy2);border:1px solid #24466f;border-radius:8px;padding:8px 14px;min-width:118px}
+.hud .k{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:#8fb6f5;font-family:"IBM Plex Mono",monospace}
+.hud .v{font-size:1.12rem;font-weight:700;color:#fff;font-family:"IBM Plex Mono",monospace}
+.hud .v small{font-size:.72rem;color:#a9c2e8;font-weight:500}
+.xpbar{height:8px;background:#1c3a63;border-radius:99px;overflow:hidden;margin-top:6px;min-width:170px}
+.xpbar i{display:block;height:100%;background:var(--green-bright);border-radius:99px;transition:width .5s ease}
+
+/* ---------- Tabs ---------- */
+.tabbar{position:sticky;top:0;z-index:40;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(11,28,51,.04)}
+.tabbar-in{max-width:1180px;margin:0 auto;padding:0 12px;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabbar-in::-webkit-scrollbar{display:none}
+.tab{appearance:none;border:0;background:transparent;color:var(--ink2);font:inherit;font-weight:600;font-size:.95rem;padding:13px 14px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;min-height:3rem}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--blue-d);border-bottom-color:var(--blue)}
+@media (max-width:640px){.tabbar-in{flex-wrap:wrap;overflow-x:visible}.tab{flex:1 1 30%;text-align:center;padding:11px 6px}}
+@media (prefers-color-scheme: dark){.tab[aria-selected="true"]{color:var(--blue)}}
+
+main{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+.view{display:none}
+.view.on{display:block}
+.lede{max-width:72ch;color:var(--ink2);margin:8px 0 20px}
+h2.sec{font-size:clamp(1.45rem,3vw,2rem);margin-bottom:4px}
+h3.sub{font-size:1.12rem;margin:26px 0 10px;font-family:"IBM Plex Sans",sans-serif;font-weight:700}
+
+/* ---------- Cards & grids ---------- */
+.grid{display:grid;gap:14px}
+.grid.cases{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.grid.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+.card.locked{opacity:.62}
+.card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lvl{font-family:"IBM Plex Mono",monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--blue-d);font-weight:600}
+@media (prefers-color-scheme: dark){.lvl{color:var(--blue)}}
+.card h3{font-size:1.28rem;margin:3px 0 2px}
+.sector{color:var(--ink3);font-size:.88rem}
+.focus{font-size:.93rem;color:var(--ink2);margin:10px 0 0}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{font-family:"IBM Plex Mono",monospace;font-size:.74rem;border:1px solid var(--line2);border-radius:99px;padding:3px 9px;color:var(--ink2);background:var(--panel2)}
+.chip.done{border-color:var(--green);color:var(--green);background:var(--green-soft);font-weight:600}
+.chip.badgechip{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
+.btn{appearance:none;border:1px solid var(--blue);background:var(--blue);color:#fff;font:inherit;font-weight:600;font-size:.95rem;border-radius:8px;padding:9px 18px;cursor:pointer;min-height:2.75rem;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{background:var(--blue-d);border-color:var(--blue-d)}
+.btn.ghost{background:transparent;color:var(--blue-d);border-color:var(--line2)}
+@media (prefers-color-scheme: dark){.btn.ghost{color:var(--blue)}}
+.btn.ghost:hover{border-color:var(--blue);background:var(--blue-soft)}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.scorebig{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:1.5rem}
+
+/* verdict pills */
+.pill{display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:.74rem;font-weight:600;border-radius:99px;padding:3px 10px;border:1px solid}
+.pill.sb{color:var(--green);border-color:var(--green);background:var(--green-soft)}
+.pill.qb{color:var(--green);border-color:var(--green);background:var(--green-soft)}
+.pill.hold{color:var(--amber);border-color:var(--amber);background:var(--amber-soft)}
+.pill.avoid{color:var(--red-ink);border-color:var(--red);background:var(--red-soft)}
+.pill.sa{color:#fff;border-color:var(--red);background:var(--red)}
+
+/* ---------- Case player ---------- */
+.casehead{background:var(--navy);color:#e8eef7;border-radius:var(--radius);padding:22px;margin-bottom:16px}
+.casehead h2{color:#fff;font-size:clamp(1.5rem,3.4vw,2.1rem)}
+.casehead .sector{color:#a9c2e8}
+.casehead p{color:#c3d5f2;max-width:75ch;margin:10px 0 0}
+.casegrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media (max-width:860px){.casegrid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+.panel h3{font-size:1.05rem;font-family:"IBM Plex Sans",sans-serif;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.stepno{font-family:"IBM Plex Mono",monospace;background:var(--blue);color:#fff;border-radius:6px;font-size:.78rem;padding:2px 8px;font-weight:600}
+table.fin{width:100%;border-collapse:collapse;font-size:.9rem}
+table.fin th,table.fin td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+table.fin th:first-child,table.fin td:first-child{text-align:left;font-family:"IBM Plex Sans",sans-serif;white-space:normal}
+table.fin thead th{color:var(--ink3);font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;border-bottom:2px solid var(--line2)}
+table.fin tr.hl td{background:var(--red-soft);font-weight:600}
+.finwrap{overflow-x:auto}
+.notes{margin:0;padding-left:18px;color:var(--ink2);font-size:.94rem}
+.notes li{margin-bottom:7px}
+.finding{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;background:var(--panel2)}
+.finding:hover{border-color:var(--line2)}
+.finding input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--blue)}
+.finding span{font-size:.94rem}
+.finding small{display:block;color:var(--ink3);font-size:.8rem}
+.slider-row{margin-bottom:14px}
+.slider-row label{display:flex;justify-content:space-between;font-weight:600;font-size:.93rem;margin-bottom:2px}
+.slider-row label output{font-family:"IBM Plex Mono",monospace;color:var(--blue-d)}
+@media (prefers-color-scheme: dark){.slider-row label output{color:var(--blue)}}
+.slider-row .hint{font-size:.8rem;color:var(--ink3);margin:0 0 4px}
+input[type="range"]{width:100%;accent-color:var(--blue);height:2.25rem}
+.composite{display:flex;align-items:center;gap:16px;background:var(--panel2);border:1px dashed var(--line2);border-radius:8px;padding:12px 14px;margin-top:6px}
+.composite .num{font-family:"IBM Plex Mono",monospace;font-size:2rem;font-weight:700}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{appearance:none;font:inherit;font-weight:600;font-size:.9rem;border:1px solid var(--line2);background:var(--panel);color:var(--ink2);border-radius:8px;padding:9px 13px;cursor:pointer;min-height:2.75rem}
+.seg button[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.seg.conf button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy)}
+textarea{width:100%;font:inherit;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;background:var(--panel);color:var(--ink);min-height:96px;resize:vertical}
+.wordcount{font-size:.8rem;color:var(--ink3);font-family:"IBM Plex Mono",monospace}
+.err{display:none;background:var(--red-soft);border:1px solid var(--red);color:var(--red-ink);border-radius:8px;padding:10px 14px;font-size:.92rem;margin-top:12px}
+.err.on{display:block}
+
+/* ---------- Debrief ---------- */
+.pts-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.pts-table td,.pts-table th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.pts-table td:last-child,.pts-table th:last-child{text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:600}
+.pts-table tr.total td{border-top:2px solid var(--line2);border-bottom:0;font-weight:700;font-size:1.05rem}
+.barcmp{margin-bottom:12px}
+.barcmp .lab{display:flex;justify-content:space-between;font-size:.88rem;font-weight:600;margin-bottom:3px}
+.barcmp .lab span:last-child{font-family:"IBM Plex Mono",monospace;color:var(--ink3);font-weight:500}
+.track{height:10px;background:var(--bg2);border-radius:99px;position:relative;margin-bottom:3px}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:99px}
+.track .you{background:var(--blue)}
+.track .bench{background:var(--ink3);opacity:.55}
+.tracklab{font-size:.72rem;color:var(--ink3);font-family:"IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em}
+.missed{border-left:4px solid var(--red);background:var(--red-soft);border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:8px;font-size:.93rem}
+.missed b{color:var(--red-ink)}
+.foundflag{border-left:4px solid var(--green);background:var(--green-soft);border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:8px;font-size:.93rem}
+.outcomebox{background:var(--navy);color:#dbe7fa;border-radius:var(--radius);padding:16px 18px;margin-top:14px}
+.outcomebox h3{color:#fff;font-family:"IBM Plex Sans",sans-serif;font-size:1rem;margin-bottom:6px}
+.outcomebox p{margin:0;color:#c3d5f2}
+
+/* ---------- Framework / library tables ---------- */
+table.plain{width:100%;border-collapse:collapse;font-size:.93rem;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+table.plain th,table.plain td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table.plain thead th{background:var(--panel2);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+table.plain td.num,table.plain th.num{text-align:right;font-family:"IBM Plex Mono",monospace}
+.tblwrap{overflow-x:auto;border-radius:var(--radius);box-shadow:var(--shadow)}
+.formula{background:var(--navy);color:#dbe7fa;border-radius:8px;padding:12px 16px;font-family:"IBM Plex Mono",monospace;font-size:.92rem;margin-bottom:10px;overflow-x:auto;white-space:nowrap}
+.formula b{color:#fff}
+.dimcard h3{font-size:1.05rem;font-family:"IBM Plex Sans",sans-serif;font-weight:700}
+.dimcard ul{margin:8px 0 0;padding-left:18px;color:var(--ink2);font-size:.92rem}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.94rem}
+.kv:last-child{border-bottom:0}
+.kv b{font-family:"IBM Plex Mono",monospace}
+
+/* badges */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.badge{border:1px solid var(--line);border-radius:var(--radius);padding:14px;text-align:center;background:var(--panel)}
+.badge .medal{width:52px;height:52px;margin:0 auto 8px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg2);border:2px solid var(--line2)}
+.badge.earned .medal{background:var(--amber-soft);border-color:var(--amber)}
+.badge .bn{font-weight:700;font-size:.9rem}
+.badge .bd{font-size:.78rem;color:var(--ink3)}
+.badge:not(.earned){opacity:.55}
+.badge:not(.earned) .medal svg{stroke:var(--ink3)}
+.badge.earned .medal svg{stroke:var(--amber)}
+
+/* arena */
+.passgate{text-align:center;padding:38px 18px}
+.passgate .who{font-family:"IBM Plex Serif",serif;font-size:1.7rem;margin:8px 0}
+input[type="text"],input[type="number"],select{font:inherit;border:1px solid var(--line2);border-radius:8px;padding:9px 12px;background:var(--panel);color:var(--ink);width:100%}
+.field{margin-bottom:12px}
+.field label{font-weight:600;font-size:.9rem;display:block;margin-bottom:4px}
+.standings td.win{font-weight:700;color:var(--green)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;border:1px solid #2f4a73;border-radius:10px;padding:12px 18px;font-weight:600;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:all .3s ease;z-index:80;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.newbadge{border:1px solid var(--amber);background:var(--amber-soft);border-radius:8px;padding:10px 14px;font-size:.93rem;margin-top:10px}
+footer{border-top:1px solid var(--line);margin-top:10px}
+.foot-in{max-width:1180px;margin:0 auto;padding:22px 20px 34px;color:var(--ink3);font-size:.85rem}
+.foot-in p{margin:0 0 6px;max-width:85ch}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-in">
+    <div class="firm">Veritas Capital Research · Case Room</div>
+    <h1>IPO Quality Inspector</h1>
+    <p class="tagline">&ldquo;Uncover the Truth Before the Market Does.&rdquo;</p>
+    <div class="hud" role="status" aria-label="Your inspector profile summary">
+      <div class="cell"><div class="k">Inspector</div><div class="v" id="hud-title">Junior Inspector</div></div>
+      <div class="cell"><div class="k">Experience</div><div class="v"><span id="hud-xp">0</span> <small>XP</small></div><div class="xpbar"><i id="hud-xpbar" style="width:0%"></i></div></div>
+      <div class="cell"><div class="k">Cases closed</div><div class="v" id="hud-cases">0</div></div>
+      <div class="cell"><div class="k">Flags found</div><div class="v" id="hud-flags">0</div></div>
+      <div class="cell"><div class="k">Badges</div><div class="v" id="hud-badges">0 <small>/ 9</small></div></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="Sections">
+  <div class="tabbar-in" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-view="campaign">Campaign</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="sandbox">Sandbox</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="arena">Arena</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="library">Case Library</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="framework">Framework</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="profile">Profile</button>
+  </div>
+</nav>
+
+<main>
+  <!-- CAMPAIGN -->
+  <section class="view on" id="view-campaign">
+    <h2 class="sec">Campaign — six cases, rising difficulty</h2>
+    <p class="lede">You are a Financial Quality Inspector at Veritas Capital Research. Each case file is a fictional pre-IPO company with real quality problems buried in its numbers. Tick the findings you can prove, score all four dimensions, call the verdict — then face the debrief. Levels unlock in sequence.</p>
+    <div class="grid cases" id="campaign-grid"></div>
+    <h3 class="sub">Replay variants — shorter exhibits, same engine</h3>
+    <p class="lede" style="margin-top:0">Unlock after closing Level 2. Benchmarks run 38–52: every one of these companies has something to hide.</p>
+    <div class="grid cases" id="variant-grid"></div>
+  </section>
+
+  <!-- CASE PLAYER -->
+  <section class="view" id="view-play"><div id="play-root"></div></section>
+
+  <!-- DEBRIEF -->
+  <section class="view" id="view-debrief"><div id="debrief-root"></div></section>
+
+  <!-- SANDBOX -->
+  <section class="view" id="view-sandbox">
+    <h2 class="sec">Sandbox — free play</h2>
+    <p class="lede">Three tools, no levels. Replay real IPOs blind, stress-test the framework&rsquo;s weights, or score any company of your own.</p>
+    <h3 class="sub">Historical Replay — the six real cases, scored blind</h3>
+    <p class="lede" style="margin-top:0">Names and outcomes stay sealed until your debrief. Score each filing on the evidence in front of you — exactly as an investor had to in the subscription window.</p>
+    <div class="grid cases" id="replay-grid"></div>
+
+    <h3 class="sub">Benchmark Calibration Lab</h3>
+    <div class="card">
+      <div class="field" style="max-width:420px">
+        <label for="cal-case">Real case</label>
+        <select id="cal-case"></select>
+      </div>
+      <div id="cal-sliders"></div>
+      <p class="wordcount" id="cal-sum"></p>
+      <div class="composite">
+        <div><div class="tracklab">Default 25/25/25/25</div><div class="num" id="cal-default">–</div><span id="cal-default-pill"></span></div>
+        <div style="font-size:1.4rem;color:var(--ink3)">→</div>
+        <div><div class="tracklab">Your weighting</div><div class="num" id="cal-weighted">–</div><span id="cal-weighted-pill"></span></div>
+      </div>
+      <p class="focus" id="cal-note"></p>
+    </div>
+
+    <h3 class="sub">Free Scorecard — score any company</h3>
+    <div class="card">
+      <div class="field" style="max-width:420px"><label for="free-name">Company name</label><input type="text" id="free-name" placeholder="e.g. A company you are researching" /></div>
+      <div id="free-sliders"></div>
+      <div class="composite">
+        <div><div class="tracklab">Composite</div><div class="num" id="free-comp">0</div></div>
+        <div id="free-pill"></div>
+      </div>
+      <div class="field" style="margin-top:14px"><label for="free-summary">Copyable summary</label><textarea id="free-summary" readonly></textarea></div>
+      <div class="btnrow" style="margin-top:4px"><button class="btn ghost" id="free-copy" type="button">Copy summary</button></div>
+    </div>
+  </section>
+
+  <!-- ARENA -->
+  <section class="view" id="view-arena">
+    <h2 class="sec">Arena — Friday Face-off</h2>
+    <p class="lede">Pass-and-play for 2–4 inspectors on one device. Three rounds, three anonymised real cases. Each inspector scores privately; the reveal shows who read the filing best. Points follow the accuracy scale: closeness to benchmark (300) plus the right verdict call (200).</p>
+    <div id="arena-root"></div>
+    <h3 class="sub">All-time leaderboard (this device, this session)</h3>
+    <div class="tblwrap"><table class="plain"><thead><tr><th>Inspector</th><th class="num">Matches</th><th class="num">Wins</th><th class="num">Total points</th><th class="num">Best match</th></tr></thead><tbody id="arena-board"><tr><td colspan="5" style="color:var(--ink3)">No matches played yet.</td></tr></tbody></table></div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section class="view" id="view-library">
+    <h2 class="sec">Case Library — the six real IPOs</h2>
+    <p class="lede">The empirical backbone of the platform: official dimension scores, verdicts, and what the market did next. Retrospective case studies built from public filings.</p>
+    <div class="tblwrap"><table class="plain" id="library-table">
+      <thead><tr><th>Company</th><th>Market · Year</th><th class="num">Rev</th><th class="num">Earn</th><th class="num">BS</th><th class="num">Gov</th><th class="num">Total</th><th>Verdict</th><th>Outcome</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="grid two" id="library-cards" style="margin-top:16px"></div>
+  </section>
+
+  <!-- FRAMEWORK -->
+  <section class="view" id="view-framework">
+    <h2 class="sec">The Framework — four dimensions, 25 points each</h2>
+    <p class="lede">Every IPO is scored 0–100 across four equally weighted dimensions. The framework asks one question four ways: can you trust what this company reports?</p>
+    <div class="grid two">
+      <div class="card dimcard"><h3>1 · Revenue Quality <span class="mono" style="color:var(--ink3);font-size:.85rem">/ 25</span></h3><ul><li>Revenue recognition policy — booked when genuinely earned?</li><li>Customer concentration — over-reliance on one buyer is fragility</li><li>Recurring vs one-time mix — contracted revenue outranks project revenue</li><li>Deferred revenue trend — falling balances beside rising revenue signal pull-forward</li></ul></div>
+      <div class="card dimcard"><h3>2 · Earnings &amp; Cash Flow Quality <span class="mono" style="color:var(--ink3);font-size:.85rem">/ 25</span></h3><ul><li>CFO/NI ratio — do profits convert into operating cash?</li><li>Accruals — earnings not backed by cash are lower quality</li><li>Free cash flow sustainability — is the business self-funding after capex?</li><li>Expense capitalisation — operating costs parked on the balance sheet inflate margins</li></ul></div>
+      <div class="card dimcard"><h3>3 · Balance Sheet Quality <span class="mono" style="color:var(--ink3);font-size:.85rem">/ 25</span></h3><ul><li>Asset &amp; goodwill valuation — intangibles above 30% of assets need impairment rigour</li><li>Contingent liabilities — litigation, tax demands, penalties, fully quantified?</li><li>Off-balance-sheet items — guarantees, factored receivables, structured obligations</li><li>Working capital sustainability — can the company fund its own growth?</li></ul></div>
+      <div class="card dimcard"><h3>4 · Governance Quality <span class="mono" style="color:var(--ink3);font-size:.85rem">/ 25</span></h3><ul><li>Board independence — are independent directors genuinely independent?</li><li>Related party transactions — volume and pricing at arm&rsquo;s length?</li><li>Auditor quality — firm reputation, qualifications, emphasis-of-matter paragraphs</li><li>Disclosure transparency — is management forthcoming about risks?</li></ul></div>
+    </div>
+
+    <h3 class="sub">Verdict bands</h3>
+    <div class="tblwrap"><table class="plain"><thead><tr><th class="num">Score</th><th>Band</th><th>Recommendation</th></tr></thead><tbody>
+      <tr><td class="num">80–100</td><td>High Quality</td><td><span class="pill sb">Strong Buy</span></td></tr>
+      <tr><td class="num">65–79</td><td>Acceptable</td><td><span class="pill qb">Qualified Buy</span></td></tr>
+      <tr><td class="num">50–64</td><td>Moderate Concerns</td><td><span class="pill hold">Hold</span></td></tr>
+      <tr><td class="num">35–49</td><td>Below Threshold</td><td><span class="pill avoid">Avoid</span></td></tr>
+      <tr><td class="num">0–34</td><td>Severe Concerns</td><td><span class="pill sa">Strong Avoid</span></td></tr>
+    </tbody></table></div>
+
+    <h3 class="sub">The three formulas that do the heavy lifting</h3>
+    <div class="formula"><b>CFO/NI ratio</b> = Operating Cash Flow ÷ Net Income &nbsp;·&nbsp; target &gt; 1.0 · below 0.7 investigate · below 0.5 red flag</div>
+    <div class="formula"><b>Cash Conversion Cycle</b> = DSO + DIO − DPO &nbsp;·&nbsp; a rising cycle means cash is trapped in operations</div>
+    <div class="formula"><b>Accruals Ratio</b> = Δ Net Operating Assets ÷ Avg Net Operating Assets &nbsp;·&nbsp; &gt; 0.10 low quality · &lt; 0.05 high quality</div>
+
+    <h3 class="sub">How a case is scored — 1,000 points</h3>
+    <div class="tblwrap"><table class="plain"><thead><tr><th>Component</th><th class="num">Points</th><th>How it is earned</th></tr></thead><tbody>
+      <tr><td>Red Flag Identification</td><td class="num">300</td><td>Proportional to the true flags you find — critical, significant, and the hidden one.</td></tr>
+      <tr><td>Quality Score Accuracy</td><td class="num">300</td><td>Composite within 5 of benchmark → 300 · within 10 → 250 · 15 → 200 · 20 → 150 · 25 → 100 · else 0.</td></tr>
+      <tr><td>Recommendation Accuracy</td><td class="num">200</td><td>Exact verdict band → 200 · adjacent band → 100 · else 0.</td></tr>
+      <tr><td>Analysis Quality</td><td class="num">200</td><td>Rationale of 25+ words → 100 · three key reasons selected → 50 · confidence calibrated to your accuracy → 50.</td></tr>
+    </tbody></table></div>
+
+    <h3 class="sub">Inspector ranks</h3>
+    <div class="tblwrap"><table class="plain"><thead><tr><th>Rank</th><th>Title</th><th class="num">XP range</th></tr></thead><tbody id="rank-table"></tbody></table></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="view" id="view-profile">
+    <h2 class="sec">Inspector profile</h2>
+    <p class="lede">Your record at Veritas Capital Research — kept in this page session.</p>
+    <div class="grid two">
+      <div class="card">
+        <h3 class="sub" style="margin-top:0">Service record</h3>
+        <div id="profile-stats"></div>
+      </div>
+      <div class="card">
+        <h3 class="sub" style="margin-top:0">Case record</h3>
+        <div id="profile-cases"></div>
+      </div>
+    </div>
+    <h3 class="sub">Badge gallery</h3>
+    <div class="badges" id="badge-gallery"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-in">
+    <p><b>IPO Quality Inspector</b> — an educational research project by Hitesh Aryan Acharya, built during a research internship with ZeTheta Algorithms Private Limited, Mumbai.</p>
+    <p>The six real-company case studies are retrospective analyses drawn from public filings (DRHP / Form S-1) and market data. Campaign companies are fictional. Scores express the framework&rsquo;s assessment of financial reporting quality at the time of the IPO — nothing on this page is investment advice.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= DATA ================= */
+var DIMS = ["Revenue Quality","Earnings & Cash Flow Quality","Balance Sheet Quality","Governance Quality"];
+var DIMSHORT = ["Revenue","Earnings & CF","Balance Sheet","Governance"];
+var BANDS = [
+  {min:80,label:"High Quality",rec:"Strong Buy",cls:"sb"},
+  {min:65,label:"Acceptable",rec:"Qualified Buy",cls:"qb"},
+  {min:50,label:"Moderate Concerns",rec:"Hold",cls:"hold"},
+  {min:35,label:"Below Threshold",rec:"Avoid",cls:"avoid"},
+  {min:0,label:"Severe Concerns",rec:"Strong Avoid",cls:"sa"}
+];
+function bandFor(score){ for(var i=0;i<BANDS.length;i++){ if(score>=BANDS[i].min) return BANDS[i]; } return BANDS[4]; }
+function bandIndex(rec){ for(var i=0;i<BANDS.length;i++){ if(BANDS[i].rec===rec) return i; } return -1; }
+var RECS = ["Strong Buy","Qualified Buy","Hold","Avoid","Strong Avoid"];
+var RANKS = [
+  {lvl:1,title:"Junior Inspector",min:0,max:2500},
+  {lvl:2,title:"Inspector",min:2501,max:7500},
+  {lvl:3,title:"Senior Inspector",min:7501,max:15000},
+  {lvl:4,title:"Lead Inspector",min:15001,max:30000},
+  {lvl:5,title:"Chief Inspector",min:30001,max:50000},
+  {lvl:6,title:"Director of Investigations",min:50001,max:80000},
+  {lvl:7,title:"Chief Quality Officer",min:80001,max:Infinity}
+];
+function rankFor(xp){ for(var i=RANKS.length-1;i>=0;i--){ if(xp>=RANKS[i].min) return RANKS[i]; } return RANKS[0]; }
+var BADGES = [
+  {id:"first-case",name:"First Case",desc:"Close Campaign Level 1"},
+  {id:"revenue-revealer",name:"Revenue Revealer",desc:"Close Campaign Level 2"},
+  {id:"governance-guardian",name:"Governance Guardian",desc:"Close Campaign Level 3"},
+  {id:"cash-flow-commander",name:"Cash Flow Commander",desc:"Close Campaign Level 4"},
+  {id:"integration-master",name:"Integration Master",desc:"Close Campaign Level 5"},
+  {id:"campaign-completionist",name:"Campaign Completionist",desc:"Close Campaign Level 6"},
+  {id:"red-flag-hunter",name:"Red Flag Hunter",desc:"Find 50 flags cumulatively"},
+  {id:"sharp-eye",name:"Sharp Eye",desc:"Find a hidden flag"},
+  {id:"perfect-score",name:"Perfect Score",desc:"Score 950+ points on one case"}
+];
+
+/* Findings kinds: critical | significant | hidden are TRUE flags. positive | decoy are not. */
+function F(t,kind,dim,why){ return {t:t,kind:kind,dim:dim,why:why}; }
+
+var CAMPAIGN = [
+{ id:"techflow", level:1, name:"TechFlow Solutions", sector:"B2B SaaS · India (SEBI)", focus:"Revenue recognition basics",
+  xp:500, badge:"first-case", bench:[6,10,17,14],
+  brief:"TechFlow sells workflow software to mid-size manufacturers on 3-year licence contracts. Revenue has grown 60% in two years and the DRHP leads with that growth story. Your job: read the revenue note before you believe it.",
+  fins:{head:["₹ crore","FY2023","FY2024","FY2025"],rows:[
+    ["Revenue from operations","118","164","212"],
+    ["Deferred revenue (balance sheet)","46","31","14"],
+    ["Net income","9","21","38"],
+    ["Operating cash flow","14","19","27"],
+    ["Trade receivables","22","30","41"],
+    ["Cash & equivalents","35","41","48"]], hl:[1]},
+  notes:["Accounting policy note 4.2: licence fees on multi-year contracts are recognised in full in the year of signing.",
+         "Restated financials, footnote 11: the recognition policy was changed in FY2024; prior years were not restated on the new basis.",
+         "Top customer accounts for 9% of revenue; no customer exceeds 10%.",
+         "Auditor: a Big Four firm; no qualifications or emphasis-of-matter paragraphs."],
+  findings:[
+    F("Multi-year licence fees are recognised upfront, in full, in the year of signing","critical","Revenue","Ind AS 115 requires licence revenue to be recognised over the contract term. Booking 3 years of fees in year one inflates reported revenue and profit — and borrows growth from future years."),
+    F("Deferred revenue is falling (46 → 14) while reported revenue grows 60%+","critical","Revenue","If contracts were recognised ratably, deferred revenue would grow with sales. A collapsing balance beside booming revenue is the arithmetic fingerprint of upfront recognition."),
+    F("Revenue recognition policy changed in FY2024, disclosed only in a footnote of the restated financials","hidden","Revenue","A policy change that flatters the growth story belongs in the MD&A, not footnote 11. Burying it is a disclosure-quality failure in itself."),
+    F("No customer exceeds 10% of revenue","positive","Revenue","Genuine positive: the customer base is diversified, so the revenue problem is recognition, not concentration."),
+    F("Big Four auditor with an unqualified opinion","positive","Governance","A real positive for governance — though auditors audit the policy as disclosed; they do not bless its aggressiveness."),
+    F("Operating cash flow is below net income in FY2025","significant","Earnings","CFO/NI of 27/38 ≈ 0.71. Upfront-booked revenue produces profit without matching cash — consistent with the recognition issue."),
+    F("Receivables are growing roughly in line with revenue","decoy","Revenue","Receivables growth tracks revenue growth; this is not a channel-stuffing pattern. A plausible-looking worry that the numbers do not support.")
+  ]},
+{ id:"clearpath", level:2, name:"ClearPath Logistics", sector:"FMCG distribution · India (SEBI)", focus:"Channel stuffing & customer concentration",
+  xp:1000, badge:"revenue-revealer", bench:[8,9,12,15],
+  brief:"ClearPath distributes packaged foods to 40,000 kirana stores through a network of regional distributors. Reported revenue jumped 41% in FY2025. The distributors, however, have been quiet. Inspect the receivables.",
+  fins:{head:["₹ crore","FY2023","FY2024","FY2025"],rows:[
+    ["Revenue from operations","640","705","995"],
+    ["Trade receivables","88","104","231"],
+    ["Inventory","96","101","118"],
+    ["Net income","28","31","44"],
+    ["Operating cash flow","33","29","12"],
+    ["Credit notes issued after year-end","—","—","See risk factors"]], hl:[1,4]},
+  notes:["Receivables note: the top 4 distributors account for 61% of the closing receivables balance.",
+         "Risk factor 17 mentions post-period credit notes for damaged and returned stock; no amount is disclosed anywhere in the DRHP.",
+         "Sell-through data from distributors is not disclosed; the DRHP reports sell-in (shipments to distributors) only.",
+         "The company added 6,000 retail outlets in FY2025, broadly in line with prior years."],
+  findings:[
+    F("Receivables grew 122% in FY2025 while revenue grew 41%","critical","Revenue","When receivables grow three times faster than sales, goods are being pushed into the channel faster than the channel can sell them — the classic channel-stuffing signature."),
+    F("61% of receivables sit with just four distributors","significant","Revenue","Concentration turns a revenue problem into a collectability problem: if those four distributors cannot sell through, the revenue reverses."),
+    F("Post-period credit notes are disclosed in the risk factors but never quantified","hidden","Balance Sheet","Credit notes after year-end are how stuffed revenue quietly unwinds. Disclosing their existence without an amount leaves investors unable to size the reversal."),
+    F("Operating cash flow collapsed to 12 while net income rose to 44","critical","Earnings","CFO/NI ≈ 0.27. Profit is being booked on shipments that have not been paid for — earnings quality is poor even if every shipment was real."),
+    F("Outlet additions grew steadily, in line with prior years","positive","Revenue","The store network is genuinely expanding — the business is real; the FY2025 revenue figure is what is overstated."),
+    F("Inventory at ClearPath itself rose only modestly","decoy","Balance Sheet","Company-side inventory is stable because the stock is sitting at distributors, not in ClearPath warehouses. Looking for the build-up in the wrong place is the trap.")
+  ]},
+{ id:"nexgen", level:3, name:"NexGen Manufacturing", sector:"Auto components · India (SEBI)", focus:"Related party transactions",
+  xp:1500, badge:"governance-guardian", bench:[15,12,14,6],
+  brief:"NexGen makes precision castings for commercial vehicles. Margins trail peers by 300 basis points despite similar volumes. The RPT annexure runs to eleven pages. Map who NexGen buys from — and who owns them.",
+  fins:{head:["₹ crore","FY2023","FY2024","FY2025"],rows:[
+    ["Revenue from operations","890","960","1,040"],
+    ["Raw material purchases","410","452","498"],
+    ["— of which from related parties","148","196","224"],
+    ["Gross margin","24.1%","23.2%","22.4%"],
+    ["Net income","52","55","57"],
+    ["Operating cash flow","61","63","66"]], hl:[2,3]},
+  notes:["Three suppliers — Shree Alloys, Kaveri Castings LLP and Brightline Metals — supply 45% of raw materials. All three are controlled by members of the promoter family.",
+         "Annexure benchmarking: NexGen pays these entities 15–20% above prices quoted by comparable independent suppliers.",
+         "Shree Alloys and Brightline Metals were incorporated 14 and 19 months before the DRHP was filed.",
+         "No independent third-party valuation of the related-party pricing was commissioned.",
+         "The board has 5 of 9 independent directors; the audit committee is fully independent."],
+  findings:[
+    F("45% of raw materials come from three entities controlled by the promoter family","critical","Governance","Nearly half the cost base flows to promoter-controlled entities. Every rupee of overpricing transfers value from future public shareholders to the promoter family."),
+    F("Related-party prices run 15–20% above arm’s-length quotes","critical","Governance","This is the mechanism, quantified: at 45% of a ₹498 crore purchase bill, a 15–20% premium leaks roughly ₹34–45 crore a year — most of the peer margin gap."),
+    F("Two supplier entities were formed within 24 months of filing, and no independent valuation of pricing exists","hidden","Governance","Entities created just before an IPO, transacting immediately at above-market prices, with no independent check — the structure was built for the transaction, not the business."),
+    F("Gross margin erodes every year while volumes grow","significant","Earnings","Falling margins beside growing scale contradict operating leverage — the leak is in input pricing, exactly where the RPTs sit."),
+    F("Audit committee is fully independent and the board is majority-independent","positive","Governance","The formal governance architecture is sound — which makes the unchallenged RPT pricing a failure of practice, not of structure."),
+    F("Revenue recognition follows standard delivery terms","decoy","Revenue","Nothing in the revenue policy is aggressive. This case is won or lost on the purchase side — chasing the top line wastes the inspection.")
+  ]},
+{ id:"precisionparts", level:4, name:"PrecisionParts Industries", sector:"Industrial components · India (SEBI)", focus:"Earnings & cash flow quality",
+  xp:2000, badge:"cash-flow-commander", bench:[14,6,10,16],
+  brief:"PrecisionParts reports five straight years of profit growth. Its bankers call it a cash machine. Its cash flow statement disagrees. Run the ratios before you read the story.",
+  fins:{head:["₹ crore","FY2023","FY2024","FY2025"],rows:[
+    ["Revenue from operations","720","798","865"],
+    ["Net income","41","48","55"],
+    ["Operating cash flow","38","21","19"],
+    ["Capital expenditure","30","44","58"],
+    ["Free cash flow","8","−23","−39"],
+    ["Trade receivables","96","128","171"],
+    ["DSO (days)","49","59","72"],
+    ["Inventory","88","112","149"]], hl:[2,4,6]},
+  notes:["CFO/NI: 0.93 (FY2023) → 0.44 (FY2024) → 0.35 (FY2025).",
+         "Customer payment terms were extended from 45 to 75 days for the two largest buyers during FY2024.",
+         "Inventory build is attributed in the MD&A to a new product line launching after the IPO.",
+         "No related-party concerns; governance disclosures are complete and the auditor is a Big Four firm."],
+  findings:[
+    F("CFO/NI below 0.5 for two consecutive years (0.44, then 0.35)","critical","Earnings","The framework’s brightest line: below 0.5 is a critical red flag. Profits are accounting entries, not cash — for two years running."),
+    F("DSO rose from 49 to 72 days over three years","significant","Balance Sheet","Customers are paying three weeks slower. Extending terms to the two largest buyers bought revenue growth with the company’s own balance sheet."),
+    F("Free cash flow is negative and worsening despite positive, growing net income","critical","Earnings","FCF of −39 against net income of +55: the business consumes cash as it ‘grows’. The IPO is, in substance, funding the working capital gap."),
+    F("Inventory nearly doubled ahead of an unlaunched product line","significant","Balance Sheet","Building ₹149 crore of inventory for a product with no sales history is speculation carried as an asset. If the launch disappoints, it becomes a write-down."),
+    F("Governance is clean — Big Four auditor, no RPT issues, full disclosure","positive","Governance","Score governance on the evidence: this is an earnings-quality failure inside an honestly governed company."),
+    F("Capex rising toward a capacity expansion","decoy","Earnings","Rising capex alone is not a flag for a growing manufacturer. The flag is capex plus working capital jointly outrunning operating cash flow.")
+  ]},
+{ id:"globalconsumer", level:5, name:"GlobalConsumer Brands", sector:"Consumer goods · India (SEBI)", focus:"Multi-dimension integration — conflicting signals",
+  xp:2500, badge:"integration-master", bench:[9,8,9,10],
+  brief:"A household-name snacks brand with 31% gross margins, celebrity distribution, and problems in every dimension at once — plus one genuinely strong business underneath. Separate the signals; do not average them away.",
+  fins:{head:["₹ crore","FY2023","FY2024","FY2025"],rows:[
+    ["Revenue from operations","1,240","1,415","1,690"],
+    ["Gross margin","28.4%","29.9%","31.2%"],
+    ["Net income","74","96","128"],
+    ["Operating cash flow","88","71","63"],
+    ["Capitalised marketing costs (asset)","0","38","86"],
+    ["Contingent tax liability (footnote)","—","—","212"],
+    ["Purchases from group supplier","96","131","178"]], hl:[3,4,5]},
+  notes:["Channel partners may return unsold seasonal stock; revenue is booked on dispatch to partners.",
+         "From FY2024, brand marketing spend is capitalised as an intangible and amortised over 5 years rather than expensed.",
+         "Footnote 23: an income-tax demand of ₹212 crore is disclosed as contingent; it exceeds FY2025 net income.",
+         "A group-owned supplier’s share of sourcing rose to 31%; its pricing is described as ‘mutually agreed’, with no benchmarking disclosed.",
+         "Core brands hold #1 or #2 share in their categories; repeat purchase rates are disclosed and strong."],
+  findings:[
+    F("Revenue is booked on dispatch to channel partners who can return unsold stock","critical","Revenue","Booking revenue on goods that can come back overstates the top line — the same family of problem as channel stuffing, in a consumer brand’s clothing."),
+    F("Marketing costs are capitalised and amortised instead of expensed","critical","Earnings","₹86 crore of what used to be an operating expense now sits on the balance sheet. Strip it out and FY2025 profit growth largely disappears."),
+    F("Undisclosed related-party supplier pricing — ‘mutually agreed’, never benchmarked","significant","Governance","31% of sourcing from a group supplier with no arm’s-length evidence. The NexGen pattern, minus the disclosure."),
+    F("A ₹212 crore contingent tax liability sits in a footnote — larger than a full year’s profit","hidden","Balance Sheet","A contingent liability exceeding annual net income is material by any definition. Footnote placement, with no provision and no MD&A discussion, understates the balance-sheet risk."),
+    F("Gross margin expands while operating cash flow falls three years running","significant","Earnings","The conflicting signal, resolved: margins are flattered by capitalisation and dispatch booking, while cash — which cannot be capitalised — tells the truth."),
+    F("Category-leading brands with disclosed, strong repeat-purchase rates","positive","Revenue","The underlying franchise is genuinely strong. A low quality score is a verdict on the reporting, not proof the business is worthless.")
+  ]},
+{ id:"aerotech", level:6, name:"AeroTech Ventures", sector:"Pre-profit aerospace · US (SEC, Form S-1)", focus:"Full-complexity IPO — complete DRHP analysis",
+  xp:5000, badge:"campaign-completionist", bench:[12,10,12,11],
+  brief:"AeroTech builds satellite propulsion systems. It is pre-profit, priced on a growth story, and structured through nine subsidiaries. This is the full inspection: everything you have learned, one filing, no hints.",
+  fins:{head:["$ million","FY2023","FY2024","FY2025"],rows:[
+    ["Revenue","96","148","231"],
+    ["— of which US government contracts","41%","48%","54%"],
+    ["Net loss","−58","−44","−31"],
+    ["Operating cash flow","−39","−22","−9"],
+    ["R&D capitalised","12","21","34"],
+    ["Offer structure","—","—","62% OFS / 38% fresh issue"],
+    ["Subsidiaries","5","7","9"]], hl:[1,5]},
+  notes:["Government contracts are competitively tendered and two anchor programmes expire within 30 months of listing.",
+         "62% of the offering is an Offer for Sale by early investors and the founder.",
+         "Three subsidiaries are incorporated in jurisdictions with limited disclosure; intercompany loans between them are described in aggregate only.",
+         "Losses and cash burn are narrowing every year; the order book is disclosed contract-by-contract and independently verifiable.",
+         "The founder retains 41% voting control through dual-class shares, disclosed prominently with a sunset clause."],
+  findings:[
+    F("Government contracts exceed 50% of revenue, with anchor programmes expiring in 30 months","critical","Revenue","Majority dependence on tendered government work that must be re-won is concentration risk at its most binary — disclosed, but decisive for revenue quality."),
+    F("62% of the offer is OFS — the IPO is mostly an exit, not a fundraise","critical","Governance","When nearly two-thirds of the money goes to selling shareholders, public investors are funding an exit. Only 38 cents of each dollar funds the growth story being sold."),
+    F("A nine-subsidiary structure with aggregate-only intercompany disclosure obscures where liabilities sit","significant","Balance Sheet","Complexity itself is the flag: investors cannot trace which entity carries the debt and guarantees. Opacity in structure predicts opacity in stress."),
+    F("R&D capitalisation is rising fast (12 → 34) as losses narrow","significant","Earnings","Capitalising a growing share of R&D flatters the ‘narrowing losses’ narrative. The improvement is partly an accounting choice."),
+    F("Losses and operating cash burn narrow every year, with a verifiable order book","positive","Earnings","A genuine positive: the trajectory toward cash breakeven is real and evidenced contract by contract."),
+    F("Dual-class control is prominently disclosed with a sunset clause","positive","Governance","Concentrated control, honestly disclosed with an expiry — governance by disclosure. Score what is in front of you, not the structure you would prefer."),
+    F("Revenue growth of 56% in FY2025","decoy","Revenue","Fast growth is the story being sold, not evidence of quality. Growth bought with concentration and capitalised costs does not raise the score.")
+  ]}
+];
+
+var VARIANTS = [
+{ id:"subscribenow", level:"V1", name:"SubscribeNow Media", sector:"Streaming & content · India (SEBI)", focus:"Premature recognition on multi-year content licences",
+  xp:750, badge:null, bench:[11,10,16,12],
+  brief:"SubscribeNow licenses its content library to telecom platforms on 3-year deals — and books the full licence value when the contract is signed.",
+  fins:{head:["₹ crore","FY2023","FY2024","FY2025"],rows:[["Revenue","210","296","388"],["Deferred revenue","58","44","29"],["Net income","12","24","39"],["Operating cash flow","18","21","25"]], hl:[1]},
+  notes:["Licence agreements run 3 years; fees are recognised at signing.","Content costs are expensed as incurred, so margins expand mechanically in signing years."],
+  findings:[
+    F("Full 3-year licence value recognised at contract signing","critical","Revenue","The TechFlow pattern in a new costume: revenue pulled forward from years two and three."),
+    F("Deferred revenue falls while reported revenue climbs","critical","Revenue","The balance sheet contradicts the income statement — always believe the contradiction."),
+    F("Margins expand mechanically because content costs are expensed upfront while revenue is pulled forward","significant","Earnings","Costs and revenue are recognised on opposite clocks; the margin is an artefact."),
+    F("Telecom platform partners are diversified, none above 15% of revenue","positive","Revenue","Concentration is not the problem here; timing is.")
+  ]},
+{ id:"horizonpharma", level:"V2", name:"Horizon Pharma Distributors", sector:"Pharmaceutical distribution · India (SEBI)", focus:"Purchase-side RPT pricing",
+  xp:750, badge:null, bench:[13,12,13,8],
+  brief:"Horizon distributes medicines for major manufacturers — and buys its fleet, warehousing and last-mile services from companies owned by the promoter’s sons.",
+  fins:{head:["₹ crore","FY2023","FY2024","FY2025"],rows:[["Revenue","980","1,060","1,145"],["Logistics costs","71","86","104"],["— paid to related parties","22","41","63"],["Net income","38","36","34"]], hl:[2]},
+  notes:["Related-party logistics contracts were renewed without a tender in FY2024.","Independent distributors in the same cities charge 12–18% less for comparable routes."],
+  findings:[
+    F("Related-party logistics payments nearly tripled in two years (22 → 63)","critical","Governance","The RPT channel is growing far faster than the business it serves."),
+    F("Contracts renewed without tender, priced 12–18% above independent quotes","critical","Governance","No market test, above-market price: value transfer with paperwork."),
+    F("Net income falls while revenue grows — the leak is in the cost line","significant","Earnings","Same fingerprint as NexGen: margin erosion with no operational explanation."),
+    F("Core distribution agreements with manufacturers are long-term and diversified","positive","Revenue","The revenue base itself is sound; the governance is not.")
+  ]},
+{ id:"coolchain", level:"V3", name:"CoolChain Logistics", sector:"Cold-chain logistics · India (SEBI)", focus:"Fleet expansion on short-term debt — covenant risk",
+  xp:750, badge:null, bench:[14,13,9,14],
+  brief:"CoolChain doubled its refrigerated fleet in two years, funded almost entirely with short-term borrowing against long-life trucks. Revenue quality is fine. The balance sheet is a timing accident waiting to happen.",
+  fins:{head:["₹ crore","FY2023","FY2024","FY2025"],rows:[["Revenue","430","512","598"],["Short-term borrowings","88","176","291"],["Long-term borrowings","120","118","115"],["Net income","26","29","31"],["Operating cash flow","41","44","47"],["Debt covenant headroom","—","—","4% EBITDA buffer"]], hl:[1,5]},
+  notes:["Fleet assets have 10–12 year useful lives; the debt funding them matures within 12 months.","A key loan covenant requires EBITDA headroom the company currently clears by roughly 4%."],
+  findings:[
+    F("Short-term debt tripled to fund 10–12 year fleet assets","critical","Balance Sheet","Funding long-life assets with 12-month money is a maturity mismatch: the trucks earn for a decade, the loans demand repayment this year."),
+    F("Covenant headroom is only ~4% of EBITDA","significant","Balance Sheet","One weak quarter breaches the covenant and lets lenders call the debt — refinancing risk is the whole case."),
+    F("Operating cash flow is healthy and covers interest comfortably today","positive","Earnings","Today is not the problem. Score the structure, and ‘today’ keeps this from the lowest band."),
+    F("Revenue is diversified across pharma, dairy and QSR clients","positive","Revenue","No concentration issue; resist inventing one to match the balance-sheet story.")
+  ]},
+{ id:"edubridge", level:"V4", name:"EduBridge Learning", sector:"Ed-tech · India (SEBI)", focus:"Revenue, RPT and governance overlap",
+  xp:750, badge:null, bench:[9,11,13,9],
+  brief:"EduBridge sells test-prep subscriptions. Growth is real but the filing mixes upfront annual-plan recognition, a promoter-owned content studio, and a board that has never voted against management.",
+  fins:{head:["₹ crore","FY2023","FY2024","FY2025"],rows:[["Revenue","168","243","331"],["Deferred revenue","41","38","33"],["Content purchases from promoter entity","9","21","38"],["Net income","−14","2","19"],["Operating cash flow","6","4","3"]], hl:[1,2,4]},
+  notes:["Annual plans are recognised on enrolment; refunds run at 11% of enrolments and are netted only when paid.","The content studio is owned by the promoter’s spouse; no benchmarking of its charges is disclosed.","All board votes in three years were unanimous, including on the studio’s contract renewal."],
+  findings:[
+    F("Annual-plan revenue recognised on enrolment while refunds run at 11%","critical","Revenue","Booking gross enrolments upfront, with one in nine students refunding, overstates durable revenue."),
+    F("Content purchases from the promoter’s spouse’s studio quadrupled, unbenchmarked","critical","Governance","A fast-growing, untested RPT with the promoter’s household is the governance centre of this case."),
+    F("Deferred revenue falls as enrolment revenue soars","significant","Revenue","Subscriptions recognised ratably would build deferred revenue. It is shrinking — the recognition is front-loaded."),
+    F("Three years of unanimous board votes, including on the related-party renewal","significant","Governance","A board that never dissents — even on a promoter-family contract — is not functioning as a check."),
+    F("Operating cash flow stays positive despite thin reported profits","positive","Earnings","Cash collection is genuinely decent; this is a recognition and governance case, not a cash fabrication case.")
+  ]}
+];
+
+var REAL = [
+{ id:"paytm", name:"Paytm (One97 Communications)", market:"India · 2021", bench:[11,8,10,14], total:43,
+  outcome:"Listed at ₹1,955 — 9% below the ₹2,150 issue price on day one — and fell roughly 80% within a year, to a low of ₹438.",
+  anon:"Case File A — Indian digital-payments IPO, 2021. India’s largest IPO at the time: ₹18,300 crore.",
+  brief:"India’s flagship payments platform comes to market after five years of widening losses. The DRHP runs to over 2,000 pages. Somewhere in it, the tax litigation schedule is larger than a year of revenue.",
+  fins:{head:["₹ million","FY2019","FY2020","FY2021"],rows:[["Revenue from operations","30,520","32,808","31,868"],["Net loss","−42,310","−29,430","−17,010"],["Operating cash flow","−28,940","−19,650","−12,480"],["Tax litigation disclosed","—","—","37,299"],["Offer for Sale share of issue","—","—","54%"]], hl:[3,4]},
+  notes:["Three consecutive loss-making years into the IPO, with no dated path to profitability in the use of proceeds.","The largest use of proceeds funds ‘ecosystem growth’ — the same model producing the losses.","Significant ongoing transactions with an affiliated, separately regulated payments bank."],
+  findings:[
+    F("Three straight years of losses with negative operating cash flow","critical","Earnings","The earnings-quality core: the IPO asks public money to fund a model that has never self-funded."),
+    F("Disclosed tax litigation of ₹37,299mn exceeds FY2021 revenue of ₹31,868mn","critical","Balance Sheet","A contingent liability larger than the entire top line — the single most arresting number in the filing."),
+    F("54% of the ₹18,300 crore raise is Offer for Sale — insiders exiting, not growth capital","critical","Governance","More than half the issue cashes out existing holders. Alignment between sellers and new buyers is weak."),
+    F("Revenue recognition varies across payments, financial services and commerce lines","significant","Revenue","Multiple streams with inconsistent policies make the reported top line hard to verify or compare."),
+    F("Board includes respected independent names","positive","Governance","Governance is the strongest dimension here — the problems are earnings, balance sheet and the offer structure."),
+    F("Brand recognition and user scale are market-leading","decoy","Revenue","Scale is not quality. A famous app can still file a weak prospectus.")
+  ],
+  library:"Revenue quality was undermined by a complex multi-stream model with promotional distortions; continuous losses met tax litigation larger than revenue itself."},
+{ id:"wework", name:"WeWork", market:"United States · 2019", bench:[9,7,5,5], total:26,
+  outcome:"The IPO was withdrawn within weeks of the S-1 filing; the $47B target valuation collapsed and the CEO resigned.",
+  anon:"Case File B — US flexible-workspace IPO, 2019. S-1 filed at a $47B target valuation.",
+  brief:"A workspace company pitching itself as a technology platform. The S-1 contains a metric called ‘Community Adjusted EBITDA’ — and a CEO who owns the buildings, the trademark, and 20 votes per share.",
+  fins:{head:["$ million","FY2017","FY2018","H1 2019"],rows:[["Revenue","886","1,822","1,535"],["Net loss","−933","−1,927","−904"],["Long-term lease obligations","—","—","≈ 47,000"],["‘Community Adjusted EBITDA’","—","Positive","Positive"],["GAAP operating result","Deeply negative","Deeply negative","Deeply negative"]], hl:[2,3]},
+  notes:["The CEO personally owned buildings leased back to the company, and sold it the ‘We’ trademark for $5.9M.","Membership revenue is short-term and cancellable; lease obligations are long-term and fixed.","The CEO held personal loans from the company; family members held key roles."],
+  findings:[
+    F("CEO owned buildings the company leased, and sold the company its own trademark for $5.9M","critical","Governance","Self-dealing at the centre of the filing: the landlord, the licensor and the CEO are the same person."),
+    F("‘Community Adjusted EBITDA’ excludes rent — the company’s primary cost","critical","Earnings","A bespoke metric that removes the main expense manufactures profitability. Non-GAAP invention at this scale is an earnings-quality failure."),
+    F("Supermajority control: 20 votes per share, plus personal loans from the company","critical","Governance","Public shareholders would fund the company without any practical ability to govern it."),
+    F("Long-term fixed lease obligations against short-term cancellable membership revenue","critical","Balance Sheet","An existential asset-liability mismatch: obligations measured in decades, revenue measured in months."),
+    F("Revenue was genuinely doubling year on year","positive","Revenue","The growth was real. Everything around it — governance, metrics, structure — was the problem."),
+    F("The brand was globally recognised with high occupancy in mature locations","decoy","Revenue","Occupancy in good locations does not repair a balance sheet built on mismatched maturities.")
+  ],
+  library:"The governance disaster benchmark: inventor non-GAAP metrics, CEO self-dealing, and long leases against short memberships."},
+{ id:"zomato", name:"Zomato", market:"India · 2021", bench:[16,15,19,17], total:67,
+  outcome:"Listed at a +53% premium to the issue price in July 2021.",
+  anon:"Case File C — Indian food-delivery IPO, 2021. Issue of ₹9,375 crore.",
+  brief:"A loss-making food-delivery platform — like Paytm, unprofitable at IPO. Unlike Paytm, the disclosure is clean, the KPIs are defined, and the balance sheet carries no surprises. Score the difference.",
+  fins:{head:["₹ crore","FY2019","FY2020","FY2021"],rows:[["Revenue","1,398","2,743","2,118"],["Net loss","−1,010","−2,385","−816"],["Operating cash flow","−1,214","−2,018","−705"],["Cash & equivalents at filing","—","—","≈ 3,900"],["Contingent liabilities","Minimal","Minimal","Minimal"]], hl:[]},
+  notes:["Losses narrow sharply in FY2021 with cost drivers explained line by line in the MD&A.","Unit economics (contribution per order) are disclosed and improving.","No material contingent liabilities; ownership structure is clean with limited related-party exposure."],
+  findings:[
+    F("Loss-making, but losses narrow with cost drivers fully disclosed","significant","Earnings","Unprofitable is not the same as low quality: the trajectory and its drivers are verifiable in the filing."),
+    F("Clean balance sheet — large unencumbered cash, no major contingent liabilities","positive","Balance Sheet","Nothing is hiding in the footnotes; the balance sheet is the strongest dimension."),
+    F("Transparent KPI definitions and improving unit economics","positive","Revenue","Management defines its metrics and reports them consistently — disclosure quality you can score."),
+    F("Professional board, limited RPT, clear ownership","positive","Governance","Governance does the quiet work: no self-dealing structures to untangle."),
+    F("FY2021 revenue fell year on year (pandemic year)","significant","Revenue","A real blemish to weigh: the top line is cyclical and the FY2021 dip is unexplained by growth narrative alone."),
+    F("The company had never made a profit","decoy","Earnings","True — and already priced into the analysis. Re-flagging it as a discovery double-counts what the narrowing-loss trend already tells you.")
+  ],
+  library:"The proof that loss-making ≠ low quality: clean balance sheet, defined KPIs, and honest disclosure carried it to a +53% listing."},
+{ id:"alibaba", name:"Alibaba Group", market:"United States (China) · 2014", bench:[20,21,20,20], total:81,
+  outcome:"Raised $25B — the world’s largest IPO at the time — and delivered strong long-term performance.",
+  anon:"Case File D — Chinese e-commerce IPO on NYSE, 2014. The largest IPO in history at the time.",
+  brief:"China’s dominant e-commerce group lists in New York through a VIE structure. The structure is complex — and every complexity is explained, quantified and risk-factored. This is what the top of the scale looks like.",
+  fins:{head:["$ billion","FY2012","FY2013","FY2014"],rows:[["Revenue","3.1","5.6","8.5"],["Net income","0.7","1.4","3.8"],["Operating cash flow","1.5","2.6","4.6"],["CFO/NI ratio","2.1","1.9","1.2"],["Free cash flow","Positive","Positive","Positive"]], hl:[]},
+  notes:["Profitable with 46% revenue growth; take rates disclosed by segment.","The VIE structure — investors hold economic, not legal, ownership of the Chinese operating companies — is comprehensively disclosed.","Competitive and regulatory risks are addressed directly in the filing."],
+  findings:[
+    F("CFO/NI consistently above 1.0 — profits are cash-backed","positive","Earnings","The benchmark earnings profile: every dollar of profit arrives with more than a dollar of operating cash."),
+    F("VIE structure fully disclosed with its legal risks spelled out","positive","Governance","The structure is a real risk — and the filing treats it as one. Disclosure converts a hidden flag into a scored, known risk."),
+    F("Clear segment revenue and take-rate disclosure","positive","Revenue","Investors can rebuild the revenue model from the filing. That is revenue quality at the top of the scale."),
+    F("VIE investors hold economic rather than legal ownership of the operating companies","significant","Governance","Even fully disclosed, the structural risk is real and caps the governance score below perfect."),
+    F("Growth depends on continued Chinese e-commerce expansion","decoy","Revenue","Market dependence is an investment risk, not a reporting-quality defect. Do not tax the quality score for it.")
+  ],
+  library:"The global benchmark: $3.8B net income, CFO/NI above 1.0, and a VIE structure disclosed so thoroughly that complexity became a known, priceable risk."},
+{ id:"ola", name:"Ola Electric Mobility", market:"India · 2024", bench:[10,7,8,7], total:32,
+  outcome:"Fell ~45% versus the issue price within two years; a later dilutive QIP was priced at roughly half the IPO price.",
+  anon:"Case File E — Indian EV two-wheeler IPO, 2024. Issue of ₹6,146 crore.",
+  brief:"India’s largest EV two-wheeler maker lists into enormous retail enthusiasm for the EV story. Under the story: warranty provisions well below hardware norms, and revenue leaning on a government subsidy scheme.",
+  fins:{head:["₹ crore","FY2022","FY2023","FY2024"],rows:[["Revenue","373","2,631","5,010"],["Net loss","−784","−1,472","−1,584"],["Operating cash flow","Negative","Negative","Negative"],["Warranty provision (% of revenue)","Below peers","Below peers","Below peers"],["Revenue linked to FAME subsidy","Material","Material","Material"]], hl:[3,4]},
+  notes:["Warranty provisioning runs significantly below industry norms for hardware manufacturers.","A high share of demand is tied to the FAME II subsidy; the dependency is not quantified as a single-source risk.","Key components are sourced from promoter-adjacent entities at prices not independently benchmarked."],
+  findings:[
+    F("Warranty provisioning significantly below hardware-industry norms","critical","Earnings","Under-provisioning inflates gross margin today and guarantees catch-up costs tomorrow — which duly arrived after listing."),
+    F("FAME subsidy concentration not quantified as a single-source revenue risk","critical","Revenue","When a subsidy scheme drives demand, its withdrawal is a revenue event. The filing never sizes it."),
+    F("Promoter-adjacent suppliers at unbenchmarked prices","significant","Governance","The RPT pattern again: value can leak through the supply chain without ever touching the P&L’s obvious lines."),
+    F("Capacity assumptions behind the Gigafactory use of proceeds proved optimistic","significant","Balance Sheet","Use-of-proceeds built on utilisation the market did not deliver — a forecasting-quality failure visible in hindsight, questionable at filing."),
+    F("Market leadership in a genuinely growing EV category","positive","Revenue","The category and the share were real. The reporting quality was the failure."),
+    F("Retail enthusiasm and oversubscription were very high","decoy","Governance","Subscription numbers measure demand for the story, not the quality of the filing.")
+  ],
+  library:"Aggressive accounting meets a hot sector: warranty under-provisioning and unquantified subsidy dependence, validated by a −45% two-year outcome."},
+{ id:"jio", name:"Jio Platforms", market:"India · 2026", bench:[18,17,17,17], total:69,
+  outcome:"Listed in October 2026 at ₹1,358, +21% over the ₹1,119 issue price; closed its first day ~+27%.",
+  anon:"Case File F — Indian digital & telecom platform IPO, 2026. A 100% fresh issue.",
+  brief:"Reliance’s digital arm — 430M+ telecom subscribers plus streaming, broadband and enterprise services — files with three years of growing profit and not a single share of Offer for Sale. The questions live in the group structure, not the P&L.",
+  fins:{head:["₹ million","FY2024","FY2025","FY2026"],rows:[["Net profit","214,232","261,090","300,491"],["Revenue trend","Growing","Growing","Growing"],["Offer for Sale","—","—","Nil (100% fresh issue)"],["Capex intensity","High (5G)","High","High"]], hl:[]},
+  notes:["Profit grew ~40% cumulatively across the three pre-IPO years.","Nil OFS: every rupee of the issue is fresh capital for growth capex and working capital.","Ongoing transactions with the parent group span infrastructure sharing, content licensing and financial-services referrals."],
+  findings:[
+    F("Three consecutive years of growing profit (₹214,232mn → ₹300,491mn)","positive","Earnings","The rarest pattern in this library: profitability that predates the IPO rather than being promised after it."),
+    F("Nil OFS — no shareholder exits; all proceeds are fresh growth capital","positive","Governance","The mirror image of Paytm’s 54% OFS. Sellers keeping their shares is the strongest alignment signal an offer structure can send."),
+    F("Reliance-group RPT volumes are large and need arm’s-length verification","significant","Governance","Infrastructure sharing and content licensing with the parent are legitimate — and material enough that their pricing decides the governance score."),
+    F("Sustained 5G and fibre capex pressures free cash flow despite EBITDA strength","significant","Earnings","Profit quality is high; cash conversion after capex is the honest caveat, and the filing’s capex cycle is long."),
+    F("Dominant subscriber base with demonstrated ARPU pricing power","positive","Revenue","Recurring telecom revenue from 430M+ subscribers is about as durable as revenue gets."),
+    F("Conglomerate complexity makes standalone performance harder to attribute","significant","Balance Sheet","Intercompany transactions inside a large group require tracing to confirm the standalone numbers are clean.")
+  ],
+  library:"A qualified yes: three years of growing profit and nil OFS, tempered by group RPT volumes and a long capex cycle. The market agreed — +21% on debut."}
+];
+
+/* ================= STATE (page session only) ================= */
+var S = {
+  xp:0, flagsTotal:0, badges:{}, best:{}, completed:{}, plays:{},
+  arenaBoard:{}, lastDebrief:null
+};
+var play = null; /* current case session */
+var arena = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("on"); setTimeout(function(){ t.classList.remove("on"); },3400); }
+function awardBadge(id){ if(!S.badges[id]){ S.badges[id]=true; return true; } return false; }
+
+function refreshHUD(){
+  var r = rankFor(S.xp);
+  $("hud-title").textContent = r.title;
+  $("hud-xp").textContent = S.xp.toLocaleString("en-IN");
+  var next = RANKS[r.lvl] || null;
+  var pct = next ? Math.min(100, Math.round((S.xp - r.min) / (next.min - r.min) * 100)) : 100;
+  $("hud-xpbar").style.width = pct + "%";
+  $("hud-cases").textContent = Object.keys(S.completed).length;
+  $("hud-flags").textContent = S.flagsTotal;
+  $("hud-badges").innerHTML = Object.keys(S.badges).length + " <small>/ 9</small>";
+}
+
+/* ================= NAV ================= */
+function showView(name){
+  var views = document.querySelectorAll(".view");
+  for(var i=0;i<views.length;i++) views[i].classList.remove("on");
+  $("view-"+name).classList.add("on");
+  var tabs = document.querySelectorAll(".tab");
+  for(var j=0;j<tabs.length;j++) tabs[j].setAttribute("aria-selected", tabs[j].getAttribute("data-view")===name ? "true":"false");
+  window.scrollTo({top:0, behavior:"smooth"});
+  if(name==="profile") renderProfile();
+  if(name==="campaign") renderCampaign();
+}
+document.querySelector(".tabbar-in").addEventListener("click", function(e){
+  var b = e.target.closest(".tab"); if(!b) return;
+  showView(b.getAttribute("data-view"));
+});
+
+/* ================= CAMPAIGN LIST ================= */
+function caseCard(c, opts){
+  var done = S.completed[c.id];
+  var best = S.best[c.id];
+  var locked = opts.locked;
+  var html = '<article class="card'+(locked?' locked':'')+'">';
+  html += '<div class="top"><div><div class="lvl">'+esc(opts.kicker)+'</div><h3>'+esc(c.name)+'</h3><div class="sector">'+esc(c.sector)+'</div></div>';
+  if(done) html += '<span class="pill qb">Closed · '+best+' pts</span>';
+  else if(locked) html += '<span class="pill hold">Locked</span>';
+  html += '</div><p class="focus">'+esc(c.focus)+'</p><div class="meta">';
+  html += '<span class="chip">Up to '+c.xp.toLocaleString("en-IN")+' XP</span>';
+  if(c.badge){ var bn = BADGES.filter(function(b){return b.id===c.badge;})[0]; html += '<span class="chip badgechip">Badge: '+esc(bn?bn.name:c.badge)+'</span>'; }
+  html += '<span class="chip">'+c.findings.length+' findings to assess</span></div>';
+  html += '<div class="btnrow"><button class="btn" data-open="'+c.id+'" data-kind="'+opts.kind+'" '+(locked?'disabled':'')+'>'+(locked?'Complete the previous case':(done?'Re-inspect case':'Open case file'))+'</button></div>';
+  html += '</article>';
+  return html;
+}
+function renderCampaign(){
+  var g = $("campaign-grid"); var html = "";
+  for(var i=0;i<CAMPAIGN.length;i++){
+    var locked = i>0 && !S.completed[CAMPAIGN[i-1].id];
+    html += caseCard(CAMPAIGN[i], {kicker:"Level "+CAMPAIGN[i].level+" · Campaign", kind:"campaign", locked:locked});
+  }
+  g.innerHTML = html;
+  var unlocked = !!S.completed["clearpath"];
+  var vg = $("variant-grid"); var vhtml = "";
+  for(var j=0;j<VARIANTS.length;j++){
+    vhtml += caseCard(VARIANTS[j], {kicker:"Variant "+VARIANTS[j].level+" · Replay", kind:"variant", locked:!unlocked});
+  }
+  vg.innerHTML = vhtml;
+  var rg = $("replay-grid"); var rhtml = "";
+  for(var k=0;k<REAL.length;k++){
+    var rc = {id:REAL[k].id, name:REAL[k].anon.split(" — ")[0], sector:REAL[k].market, focus:REAL[k].anon.split(" — ")[1]||"", xp:600, badge:null, findings:REAL[k].findings};
+    rhtml += caseCard(rc, {kicker:"Historical Replay · Blind", kind:"replay", locked:false});
+  }
+  rg.innerHTML = rhtml;
+}
+document.addEventListener("click", function(e){
+  var b = e.target.closest("[data-open]"); if(!b || b.disabled) return;
+  openCase(b.getAttribute("data-open"), b.getAttribute("data-kind"));
+});
+function findCase(id, kind){
+  var pool = kind==="campaign"?CAMPAIGN:(kind==="variant"?VARIANTS:REAL);
+  for(var i=0;i<pool.length;i++) if(pool[i].id===id) return pool[i];
+  return null;
+}
+
+/* ================= CASE PLAYER ================= */
+function openCase(id, kind){
+  var c = findCase(id, kind); if(!c) return;
+  play = { c:c, kind:kind, scores:[13,13,13,13], rec:null, conf:null, ticked:{}, reasons:{} };
+  renderPlay();
+  showView("play");
+}
+function compositeOf(scores){ return scores[0]+scores[1]+scores[2]+scores[3]; }
+
+function renderPlay(){
+  var c = play.c, root = $("play-root");
+  var blind = play.kind==="replay";
+  var title = blind ? c.anon.split(" — ")[0] : c.name;
+  var sub = blind ? c.anon.split(" — ")[1] : c.sector;
+  var html = '<div class="casehead"><div class="lvl" style="color:#8fb6f5">'+(play.kind==="campaign"?("Campaign · Level "+c.level):(play.kind==="variant"?("Replay variant "+c.level):"Historical Replay · identity sealed"))+'</div>';
+  html += '<h2>'+esc(title)+'</h2><div class="sector">'+esc(sub)+'</div><p>'+esc(c.brief)+'</p></div>';
+  html += '<div class="casegrid"><div>';
+  /* financials */
+  html += '<div class="panel"><h3>Exhibit A — Financials, 3 years</h3><div class="finwrap"><table class="fin"><thead><tr>';
+  for(var h=0;h<c.fins.head.length;h++) html += '<th>'+esc(c.fins.head[h])+'</th>';
+  html += '</tr></thead><tbody>';
+  for(var r=0;r<c.fins.rows.length;r++){
+    html += '<tr'+(c.fins.hl.indexOf(r)>=0?' class="hl"':'')+'>';
+    for(var d=0;d<c.fins.rows[r].length;d++) html += '<td>'+esc(c.fins.rows[r][d])+'</td>';
+    html += '</tr>';
+  }
+  html += '</tbody></table></div><p class="wordcount" style="margin-top:8px">Highlighted rows deserve a second look. Figures invented for the case file'+(blind?'':'')+'.</p></div>';
+  /* notes */
+  html += '<div class="panel"><h3>Exhibit B — Prospectus notes</h3><ul class="notes">';
+  for(var n=0;n<c.notes.length;n++) html += '<li>'+esc(c.notes[n])+'</li>';
+  html += '</ul></div></div><div>';
+  /* findings */
+  html += '<div class="panel"><h3><span class="stepno">Step 1</span> Findings checklist</h3><p class="hint" style="color:var(--ink3);font-size:.85rem;margin-top:0">Tick everything you can support from the exhibits — genuine red flags, and note the positives too. Not everything listed is a problem; decoys cost you nothing but ticking a positive as a “reason” later will not help.</p>';
+  for(var f=0;f<c.findings.length;f++){
+    html += '<label class="finding"><input type="checkbox" data-find="'+f+'" '+(play.ticked[f]?'checked':'')+' /><span>'+esc(c.findings[f].t)+'<small>'+esc(c.findings[f].dim)+'</small></span></label>';
+  }
+  html += '</div>';
+  /* sliders */
+  html += '<div class="panel"><h3><span class="stepno">Step 2</span> Score the four dimensions</h3><div id="play-sliders"></div>';
+  html += '<div class="composite"><div><div class="tracklab">Composite</div><div class="num" id="play-comp">52</div></div><div id="play-pill"></div></div></div>';
+  /* recommendation + confidence */
+  html += '<div class="panel"><h3><span class="stepno">Step 3</span> Recommendation &amp; confidence</h3><div class="seg" id="play-rec" role="group" aria-label="Recommendation">';
+  for(var i=0;i<RECS.length;i++) html += '<button type="button" data-rec="'+RECS[i]+'" aria-pressed="false">'+RECS[i]+'</button>';
+  html += '</div><div class="seg conf" id="play-conf" role="group" aria-label="Confidence" style="margin-top:10px">';
+  var confs=["High","Medium","Low"];
+  for(var j=0;j<confs.length;j++) html += '<button type="button" data-conf="'+confs[j]+'" aria-pressed="false">'+confs[j]+' confidence</button>';
+  html += '</div></div>';
+  /* reasons */
+  html += '<div class="panel"><h3><span class="stepno">Step 4</span> Key reasons (pick up to 3)</h3><p style="color:var(--ink3);font-size:.85rem;margin-top:0">Choose from the findings you ticked — these become the spine of your verdict.</p><div id="play-reasons"><p style="color:var(--ink3);font-size:.9rem">Tick findings in Step 1 first.</p></div></div>';
+  /* rationale */
+  html += '<div class="panel"><h3><span class="stepno">Step 5</span> Rationale</h3><textarea id="play-rationale" placeholder="Write like an inspector: what you found, what it does to the numbers, and why your verdict follows. 25+ words earns full analysis marks."></textarea><div class="wordcount"><span id="play-words">0</span> words</div>';
+  html += '<div class="err" id="play-err"></div>';
+  html += '<div class="btnrow"><button class="btn" id="play-submit" type="button">Submit verdict &amp; open debrief</button><button class="btn ghost" id="play-quit" type="button">Back to case list</button></div></div>';
+  html += '</div></div>';
+  root.innerHTML = html;
+  renderPlaySliders(); renderReasons();
+  /* wire events */
+  root.querySelectorAll("[data-find]").forEach(function(cb){
+    cb.addEventListener("change", function(){ play.ticked[cb.getAttribute("data-find")] = cb.checked; renderReasons(); });
+  });
+  root.querySelectorAll("[data-rec]").forEach(function(b){
+    b.addEventListener("click", function(){ play.rec = b.getAttribute("data-rec"); root.querySelectorAll("[data-rec]").forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); }); });
+  });
+  root.querySelectorAll("[data-conf]").forEach(function(b){
+    b.addEventListener("click", function(){ play.conf = b.getAttribute("data-conf"); root.querySelectorAll("[data-conf]").forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); }); });
+  });
+  $("play-rationale").addEventListener("input", function(){ $("play-words").textContent = wordCount(this.value); });
+  $("play-quit").addEventListener("click", function(){ showView(play.kind==="replay"?"sandbox":"campaign"); });
+  $("play-submit").addEventListener("click", submitCase);
+}
+function wordCount(t){ var m = t.trim().match(/\S+/g); return m?m.length:0; }
+function renderPlaySliders(){
+  var wrap = $("play-sliders"); if(!wrap) return;
+  var hints = ["Recognition, concentration, recurring mix, deferred revenue","CFO/NI, accruals, FCF, capitalised expenses","Asset values, contingent liabilities, off-BS items, working capital","Board, RPTs, auditor, disclosure"];
+  var html = "";
+  for(var i=0;i<4;i++){
+    html += '<div class="slider-row"><label>'+DIMS[i]+' <output id="pv-'+i+'">'+play.scores[i]+' / 25</output></label><p class="hint">'+hints[i]+'</p><input type="range" min="0" max="25" step="1" value="'+play.scores[i]+'" data-dim="'+i+'" aria-label="'+DIMS[i]+'" /></div>';
+  }
+  wrap.innerHTML = html;
+  wrap.querySelectorAll("[data-dim]").forEach(function(r){
+    r.addEventListener("input", function(){
+      var i = +r.getAttribute("data-dim"); play.scores[i] = +r.value;
+      $("pv-"+i).textContent = r.value + " / 25"; updatePlayComposite();
+    });
+  });
+  updatePlayComposite();
+}
+function updatePlayComposite(){
+  var comp = compositeOf(play.scores), b = bandFor(comp);
+  $("play-comp").textContent = comp;
+  $("play-pill").innerHTML = '<span class="pill '+b.cls+'">'+b.label+' · '+b.rec+'</span>';
+}
+function renderReasons(){
+  var wrap = $("play-reasons"); if(!wrap) return;
+  var tickedIdx = Object.keys(play.ticked).filter(function(k){ return play.ticked[k]; });
+  if(!tickedIdx.length){ wrap.innerHTML = '<p style="color:var(--ink3);font-size:.9rem">Tick findings in Step 1 first.</p>'; return; }
+  var html = "";
+  tickedIdx.forEach(function(k){
+    var f = play.c.findings[+k];
+    html += '<label class="finding"><input type="checkbox" data-reason="'+k+'" '+(play.reasons[k]?'checked':'')+' /><span>'+esc(f.t)+'</span></label>';
+  });
+  wrap.innerHTML = html;
+  wrap.querySelectorAll("[data-reason]").forEach(function(cb){
+    cb.addEventListener("change", function(){
+      var k = cb.getAttribute("data-reason");
+      if(cb.checked && Object.keys(play.reasons).filter(function(x){return play.reasons[x];}).length >= 3){ cb.checked = false; toast("Three reasons maximum — pick the strongest."); return; }
+      play.reasons[k] = cb.checked;
+    });
+  });
+}
+
+/* dimension index helper: findings store dim as a name; map to index */
+function dimIndexOf(f){
+  var map = {"Revenue":0,"Earnings":1,"Balance Sheet":2,"Governance":3};
+  return map[f.dim] !== undefined ? map[f.dim] : 0;
+}
+
+function accuracyPoints(diff){ if(diff<=5) return 300; if(diff<=10) return 250; if(diff<=15) return 200; if(diff<=20) return 150; if(diff<=25) return 100; return 0; }
+
+function submitCase(){
+  var err = $("play-err");
+  if(!play.rec || !play.conf){ err.textContent = "Pick a recommendation and a confidence level before submitting."; err.classList.add("on"); err.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  err.classList.remove("on");
+  var c = play.c;
+  var trueFlags = c.findings.filter(function(f){ return f.kind==="critical"||f.kind==="significant"||f.kind==="hidden"; });
+  var found = c.findings.filter(function(f,i){ return play.ticked[i] && (f.kind==="critical"||f.kind==="significant"||f.kind==="hidden"); });
+  var missed = c.findings.filter(function(f,i){ return !play.ticked[i] && (f.kind==="critical"||f.kind==="significant"||f.kind==="hidden"); });
+  var foundHidden = c.findings.some(function(f,i){ return play.ticked[i] && f.kind==="hidden"; });
+  var flagPts = trueFlags.length ? Math.round(300 * found.length / trueFlags.length) : 0;
+  var comp = compositeOf(play.scores), benchTotal = c.bench[0]+c.bench[1]+c.bench[2]+c.bench[3];
+  var accPts = accuracyPoints(Math.abs(comp - benchTotal));
+  var benchRec = bandFor(benchTotal).rec;
+  var recDiff = Math.abs(bandIndex(play.rec) - bandIndex(benchRec));
+  var recPts = recDiff===0 ? 200 : (recDiff===1 ? 100 : 0);
+  var rationale = $("play-rationale").value;
+  var words = wordCount(rationale);
+  var reasonCount = Object.keys(play.reasons).filter(function(k){ return play.reasons[k]; }).length;
+  var anaPts = 0;
+  if(words>=25) anaPts += 100; else if(words>=12) anaPts += 50;
+  if(reasonCount>=3) anaPts += 50; else if(reasonCount>0) anaPts += 25;
+  var diff = Math.abs(comp - benchTotal);
+  var calib = 0;
+  if(play.conf==="High" && diff<=10) calib = 50;
+  else if(play.conf==="Medium" && diff<=20) calib = 50;
+  else if(play.conf==="Low" && diff>15) calib = 50;
+  else if(diff<=15) calib = 25;
+  anaPts += calib;
+  var total = flagPts + accPts + recPts + anaPts;
+  /* XP + state */
+  var prevBest = S.best[c.id] || 0;
+  var isFirst = !S.completed[c.id];
+  var xpGain = Math.round((c.xp||600) * total / 1000);
+  if(!isFirst) xpGain = Math.max(0, Math.round((c.xp||600) * (total - prevBest) / 1000));
+  S.xp += xpGain;
+  S.completed[c.id] = true;
+  S.plays[c.id] = (S.plays[c.id]||0) + 1;
+  if(total > prevBest) S.best[c.id] = total;
+  S.flagsTotal += found.length;
+  var newBadges = [];
+  if(c.badge && awardBadge(c.badge)) newBadges.push(c.badge);
+  if(foundHidden && awardBadge("sharp-eye")) newBadges.push("sharp-eye");
+  if(S.flagsTotal>=50 && awardBadge("red-flag-hunter")) newBadges.push("red-flag-hunter");
+  if(total>=950 && awardBadge("perfect-score")) newBadges.push("perfect-score");
+  S.lastDebrief = { c:c, kind:play.kind, scores:play.scores.slice(), comp:comp, benchTotal:benchTotal, benchRec:benchRec,
+    flagPts:flagPts, accPts:accPts, recPts:recPts, anaPts:anaPts, total:total, xpGain:xpGain,
+    found:found, missed:missed, rec:play.rec, conf:play.conf, words:words, reasonCount:reasonCount, calib:calib, newBadges:newBadges };
+  refreshHUD(); renderDebrief(); showView("debrief");
+}
+
+function renderDebrief(){
+  var d = S.lastDebrief, c = d.c, root = $("debrief-root");
+  var blind = d.kind==="replay";
+  var html = '<h2 class="sec">Debrief — '+(blind?esc(c.name):esc(c.name))+'</h2>';
+  html += '<p class="lede">Benchmark composite <b class="mono">'+d.benchTotal+'/100</b> ('+esc(bandFor(d.benchTotal).label)+' · '+esc(d.benchRec)+'). Your composite <b class="mono">'+d.comp+'/100</b> — you called <b>'+esc(d.rec)+'</b> with '+esc(d.conf.toLowerCase())+' confidence.</p>';
+  html += '<div class="grid two"><div class="card"><h3 class="sub" style="margin-top:0">Points breakdown</h3><table class="pts-table">';
+  html += '<tr><td>Red Flag Identification <span style="color:var(--ink3)">('+d.found.length+' flags found)</span></td><td>'+d.flagPts+' / 300</td></tr>';
+  html += '<tr><td>Quality Score Accuracy</td><td>'+d.accPts+' / 300</td></tr>';
+  html += '<tr><td>Recommendation Accuracy</td><td>'+d.recPts+' / 200</td></tr>';
+  html += '<tr><td>Analysis Quality <span style="color:var(--ink3)">('+d.words+' words · '+d.reasonCount+' reasons · calibration '+d.calib+')</span></td><td>'+d.anaPts+' / 200</td></tr>';
+  html += '<tr class="total"><td>Total</td><td>'+d.total+' / 1,000</td></tr></table>';
+  html += '<p style="margin:12px 0 0"><span class="scorebig">+'+d.xpGain+' XP</span> <span style="color:var(--ink3)">· Total XP '+S.xp.toLocaleString("en-IN")+' · '+esc(rankFor(S.xp).title)+'</span></p>';
+  d.newBadges.forEach(function(id){ var b = BADGES.filter(function(x){return x.id===id;})[0]; if(b) html += '<div class="newbadge">Badge unlocked: <b>'+esc(b.name)+'</b> — '+esc(b.desc)+'</div>'; });
+  html += '</div><div class="card"><h3 class="sub" style="margin-top:0">Your scores vs benchmark (per 25)</h3>';
+  for(var i=0;i<4;i++){
+    html += '<div class="barcmp"><div class="lab"><span>'+DIMS[i]+'</span><span>you '+d.scores[i]+' · bench '+c.bench[i]+'</span></div>';
+    html += '<div class="track"><i class="you" style="width:'+(d.scores[i]/25*100)+'%"></i></div><div class="tracklab">You</div>';
+    html += '<div class="track"><i class="bench" style="width:'+(c.bench[i]/25*100)+'%"></i></div><div class="tracklab">Benchmark</div></div>';
+  }
+  html += '</div></div>';
+  html += '<h3 class="sub">Findings — what was in the file</h3>';
+  d.found.forEach(function(f){ html += '<div class="foundflag"><b>Found'+(f.kind==="hidden"?" · hidden flag":"")+' — '+esc(f.dim)+':</b> '+esc(f.t)+'<br/><span style="color:var(--ink2)">'+esc(f.why)+'</span></div>'; });
+  d.missed.forEach(function(f){ html += '<div class="missed"><b>Missed'+(f.kind==="hidden"?" · the hidden flag":"")+' — '+esc(f.dim)+':</b> '+esc(f.t)+'<br/><span>'+esc(f.why)+'</span></div>'; });
+  if(!d.missed.length) html += '<div class="foundflag"><b>Clean sweep.</b> You found every true flag in this file.</div>';
+  if(blind && c.outcome) html += '<div class="outcomebox"><h3>Outcome revealed — '+esc(c.name)+' ('+esc(c.market)+')</h3><p>'+esc(c.outcome)+'</p></div>';
+  html += '<div class="btnrow"><button class="btn" id="db-next" type="button">'+(d.kind==="replay"?"Back to Sandbox":"Back to Campaign")+'</button><button class="btn ghost" id="db-profile" type="button">View profile</button></div>';
+  root.innerHTML = html;
+  $("db-next").addEventListener("click", function(){ showView(d.kind==="replay"?"sandbox":"campaign"); });
+  $("db-profile").addEventListener("click", function(){ showView("profile"); });
+}
+
+/* ================= SANDBOX TOOLS ================= */
+var calWeights = [25,25,25,25], calCaseId = "paytm";
+function renderCalibration(){
+  var sel = $("cal-case");
+  sel.innerHTML = REAL.map(function(c){ return '<option value="'+c.id+'"'+(c.id===calCaseId?' selected':'')+'>'+esc(c.name)+' ('+c.total+')</option>'; }).join("");
+  var c = REAL.filter(function(x){ return x.id===calCaseId; })[0];
+  var wrap = $("cal-sliders");
+  wrap.innerHTML = DIMS.map(function(d,i){
+    return '<div class="slider-row"><label>'+d+' — case score '+c.bench[i]+'/25 <output id="cw-'+i+'">'+calWeights[i]+'%</output></label><input type="range" min="0" max="60" step="1" value="'+calWeights[i]+'" data-cw="'+i+'" aria-label="Weight for '+d+'" /></div>';
+  }).join("");
+  wrap.querySelectorAll("[data-cw]").forEach(function(r){
+    r.addEventListener("input", function(){ calWeights[+r.getAttribute("data-cw")] = +r.value; renderCalibration(); });
+  });
+  var sum = calWeights[0]+calWeights[1]+calWeights[2]+calWeights[3];
+  $("cal-sum").textContent = "Weights sum: " + sum + "%" + (sum===100 ? " ✓" : " — adjust to exactly 100% for a valid composite");
+  $("cal-default").textContent = c.total;
+  $("cal-default-pill").innerHTML = '<span class="pill '+bandFor(c.total).cls+'">'+bandFor(c.total).rec+'</span>';
+  if(sum===100){
+    var w = Math.round(calWeights.reduce(function(acc,wt,i){ return acc + (c.bench[i]/25)*wt; },0));
+    $("cal-weighted").textContent = w;
+    $("cal-weighted-pill").innerHTML = '<span class="pill '+bandFor(w).cls+'">'+bandFor(w).rec+'</span>';
+    $("cal-note").textContent = (w===c.total) ? "Same verdict under your weights — this case’s profile is balanced enough that re-weighting does not move the call." : "Re-weighting moves "+c.name+" from "+c.total+" ("+bandFor(c.total).rec+") to "+w+" ("+bandFor(w).rec+"). That is the calibration question: is the move insight, or is it the weights doing the arguing?";
+  } else {
+    $("cal-weighted").textContent = "–";
+    $("cal-weighted-pill").innerHTML = "";
+    $("cal-note").textContent = "Weights must sum to 100% — the framework is a fixed pie; raising one dimension lowers another.";
+  }
+}
+$("cal-case").addEventListener("change", function(){ calCaseId = this.value; renderCalibration(); });
+
+var freeScores = [13,13,13,13];
+function renderFree(){
+  var wrap = $("free-sliders");
+  wrap.innerHTML = DIMS.map(function(d,i){
+    return '<div class="slider-row"><label>'+d+' <output id="fv-'+i+'">'+freeScores[i]+' / 25</output></label><input type="range" min="0" max="25" step="1" value="'+freeScores[i]+'" data-fs="'+i+'" aria-label="'+d+'" /></div>';
+  }).join("");
+  wrap.querySelectorAll("[data-fs]").forEach(function(r){
+    r.addEventListener("input", function(){ freeScores[+r.getAttribute("data-fs")] = +r.value; renderFree(); });
+  });
+  var comp = compositeOf(freeScores), b = bandFor(comp);
+  $("free-comp").textContent = comp;
+  $("free-pill").innerHTML = '<span class="pill '+b.cls+'">'+b.label+' · '+b.rec+'</span>';
+  var name = $("free-name").value.trim() || "Unnamed company";
+  $("free-summary").value = "IPO Quality Scorecard — "+name+"\nRevenue Quality: "+freeScores[0]+"/25 · Earnings & Cash Flow Quality: "+freeScores[1]+"/25 · Balance Sheet Quality: "+freeScores[2]+"/25 · Governance Quality: "+freeScores[3]+"/25\nComposite: "+comp+"/100 — "+b.label+" ("+b.rec+")\nFramework: IPO Quality Inspector (four dimensions, equal weights). Educational assessment, not investment advice.";
+}
+$("free-name").addEventListener("input", renderFree);
+$("free-copy").addEventListener("click", function(){
+  var ta = $("free-summary"); ta.select();
+  function done(){ toast("Summary copied — paste it anywhere."); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value).then(done, function(){ document.execCommand("copy"); done(); }); }
+  else { document.execCommand("copy"); done(); }
+});
+
+/* ================= LIBRARY ================= */
+function renderLibrary(){
+  var tb = document.querySelector("#library-table tbody");
+  tb.innerHTML = REAL.map(function(c){
+    var b = bandFor(c.total);
+    return '<tr><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.market)+'</td><td class="num">'+c.bench[0]+'</td><td class="num">'+c.bench[1]+'</td><td class="num">'+c.bench[2]+'</td><td class="num">'+c.bench[3]+'</td><td class="num"><b>'+c.total+'</b></td><td><span class="pill '+b.cls+'">'+b.rec+'</span></td><td style="min-width:220px">'+esc(c.outcome)+'</td></tr>';
+  }).join("");
+  $("library-cards").innerHTML = REAL.map(function(c){
+    return '<div class="card"><div class="lvl">'+esc(c.market)+'</div><h3 style="font-size:1.15rem">'+esc(c.name)+' — '+c.total+'/100</h3><p class="focus">'+esc(c.library)+'</p></div>';
+  }).join("");
+  $("rank-table").innerHTML = RANKS.map(function(r){
+    return '<tr><td>Level '+r.lvl+'</td><td>'+esc(r.title)+'</td><td class="num">'+r.min.toLocaleString("en-IN")+(r.max===Infinity?"+":" – "+r.max.toLocaleString("en-IN"))+'</td></tr>';
+  }).join("");
+}
+
+/* ================= ARENA ================= */
+function renderArenaSetup(){
+  var root = $("arena-root");
+  var html = '<div class="card"><h3 class="sub" style="margin-top:0">Set up the match</h3>';
+  html += '<div class="field" style="max-width:320px"><label for="arena-count">Players</label><select id="arena-count"><option value="2">2 players</option><option value="3">3 players</option><option value="4">4 players</option></select></div>';
+  html += '<div id="arena-names"></div>';
+  html += '<div class="btnrow"><button class="btn" id="arena-start" type="button">Start Friday Face-off</button></div></div>';
+  root.innerHTML = html;
+  function names(){
+    var n = +$("arena-count").value, h = "";
+    for(var i=0;i<n;i++) h += '<div class="field" style="max-width:320px"><label>Player '+(i+1)+' name</label><input type="text" data-pname="'+i+'" value="Inspector '+(i+1)+'" /></div>';
+    $("arena-names").innerHTML = h;
+  }
+  names();
+  $("arena-count").addEventListener("change", names);
+  $("arena-start").addEventListener("click", function(){
+    var players = [];
+    root.querySelectorAll("[data-pname]").forEach(function(inp){ players.push({name: inp.value.trim()||("Inspector "+(players.length+1)), total:0, rounds:[]}); });
+    var order = [0,1,2,3,4,5]; /* deterministic rotation through real cases */
+    var seed = players.length + S.xp % 3;
+    var picks = [REAL[(seed)%6], REAL[(seed+2)%6], REAL[(seed+4)%6]];
+    arena = { players:players, cases:picks, round:0, turn:0, entries:[], phase:"pass" };
+    renderArenaPass();
+  });
+}
+function renderArenaPass(){
+  var root = $("arena-root"), a = arena, p = a.players[a.turn], c = a.cases[a.round];
+  root.innerHTML = '<div class="card passgate"><div class="lvl">Round '+(a.round+1)+' of 3 · '+esc(c.anon)+'</div><p style="color:var(--ink3);margin:0">Pass the device to</p><div class="who">'+esc(p.name)+'</div><p style="color:var(--ink2)">Everyone else: eyes away. Your scores stay hidden until the reveal.</p><div class="btnrow" style="justify-content:center"><button class="btn" id="arena-ready" type="button">I’m '+esc(p.name)+' — show my scorecard</button></div></div>';
+  $("arena-ready").addEventListener("click", renderArenaEntry);
+}
+function renderArenaEntry(){
+  var root = $("arena-root"), a = arena, p = a.players[a.turn], c = a.cases[a.round];
+  if(!a.draft) a.draft = { scores:[13,13,13,13], rec:null };
+  var html = '<div class="card"><div class="lvl">Round '+(a.round+1)+' · '+esc(p.name)+' scoring</div><h3 style="font-size:1.25rem;margin:4px 0">'+esc(c.anon)+'</h3>';
+  html += '<p class="focus">'+esc(c.brief)+'</p>';
+  html += '<div class="finwrap" style="margin-top:12px"><table class="fin"><thead><tr>'+c.fins.head.map(function(h){return '<th>'+esc(h)+'</th>';}).join("")+'</tr></thead><tbody>';
+  c.fins.rows.forEach(function(row,ri){ html += '<tr'+(c.fins.hl.indexOf(ri)>=0?' class="hl"':'')+'>'+row.map(function(v){return '<td>'+esc(v)+'</td>';}).join("")+'</tr>'; });
+  html += '</tbody></table></div><div id="arena-sliders" style="margin-top:14px"></div>';
+  html += '<div class="composite"><div><div class="tracklab">Composite</div><div class="num" id="arena-comp">52</div></div><div id="arena-pill"></div></div>';
+  html += '<h3 class="sub">Verdict</h3><div class="seg" id="arena-rec">'+RECS.map(function(r){ return '<button type="button" data-arec="'+r+'" aria-pressed="false">'+r+'</button>'; }).join("")+'</div>';
+  html += '<div class="err" id="arena-err"></div><div class="btnrow"><button class="btn" id="arena-lock" type="button">Lock in &amp; pass</button></div></div>';
+  root.innerHTML = html;
+  var wrap = $("arena-sliders");
+  wrap.innerHTML = DIMS.map(function(d,i){ return '<div class="slider-row"><label>'+d+' <output id="av-'+i+'">'+a.draft.scores[i]+' / 25</output></label><input type="range" min="0" max="25" step="1" value="'+a.draft.scores[i]+'" data-adim="'+i+'" aria-label="'+d+'" /></div>'; }).join("");
+  function upd(){ var comp = compositeOf(a.draft.scores); $("arena-comp").textContent = comp; $("arena-pill").innerHTML = '<span class="pill '+bandFor(comp).cls+'">'+bandFor(comp).rec+'</span>'; }
+  wrap.querySelectorAll("[data-adim]").forEach(function(r){ r.addEventListener("input", function(){ var i=+r.getAttribute("data-adim"); a.draft.scores[i]=+r.value; $("av-"+i).textContent = r.value+" / 25"; upd(); }); });
+  upd();
+  root.querySelectorAll("[data-arec]").forEach(function(b){ b.addEventListener("click", function(){ a.draft.rec = b.getAttribute("data-arec"); root.querySelectorAll("[data-arec]").forEach(function(x){ x.setAttribute("aria-pressed", x===b?"true":"false"); }); }); });
+  $("arena-lock").addEventListener("click", function(){
+    if(!a.draft.rec){ var e=$("arena-err"); e.textContent="Pick a verdict before locking in."; e.classList.add("on"); return; }
+    var comp = compositeOf(a.draft.scores);
+    var acc = accuracyPoints(Math.abs(comp - c.total));
+    var rd = Math.abs(bandIndex(a.draft.rec) - bandIndex(bandFor(c.total).rec));
+    var pts = acc + (rd===0?200:(rd===1?100:0));
+    a.entries.push({player:a.turn, scores:a.draft.scores.slice(), comp:comp, rec:a.draft.rec, pts:pts});
+    p.total += pts; p.rounds.push(pts);
+    a.draft = { scores:[13,13,13,13], rec:null };
+    a.turn++;
+    if(a.turn < a.players.length) renderArenaPass(); else renderArenaReveal();
+  });
+}
+function renderArenaReveal(){
+  var root = $("arena-root"), a = arena, c = a.cases[a.round];
+  var best = Math.max.apply(null, a.entries.map(function(e){return e.pts;}));
+  var html = '<div class="card"><div class="lvl">Round '+(a.round+1)+' reveal</div><h3 style="font-size:1.3rem;margin:4px 0">'+esc(c.name)+' — benchmark '+c.total+'/100 ('+esc(bandFor(c.total).rec)+')</h3>';
+  html += '<p class="focus">Benchmark dimensions: Revenue '+c.bench[0]+' · Earnings '+c.bench[1]+' · Balance Sheet '+c.bench[2]+' · Governance '+c.bench[3]+'. '+esc(c.outcome)+'</p>';
+  html += '<div class="tblwrap" style="margin-top:12px"><table class="plain"><thead><tr><th>Inspector</th><th class="num">Composite</th><th>Verdict</th><th class="num">Round pts</th><th class="num">Match total</th></tr></thead><tbody>';
+  a.entries.forEach(function(e){ var p = a.players[e.player]; html += '<tr><td class="'+(e.pts===best?'win':'')+'">'+esc(p.name)+(e.pts===best?' — round winner':'')+'</td><td class="num">'+e.comp+'</td><td>'+esc(e.rec)+'</td><td class="num">'+e.pts+'</td><td class="num">'+p.total+'</td></tr>'; });
+  html += '</tbody></table></div>';
+  html += '<div class="btnrow"><button class="btn" id="arena-next" type="button">'+(a.round<2?"Next round":"Final standings")+'</button></div></div>';
+  root.innerHTML = html;
+  $("arena-next").addEventListener("click", function(){
+    a.round++; a.turn = 0; a.entries = [];
+    if(a.round < 3) renderArenaPass(); else renderArenaFinal();
+  });
+}
+function renderArenaFinal(){
+  var root = $("arena-root"), a = arena;
+  var sorted = a.players.slice().sort(function(x,y){ return y.total - x.total; });
+  sorted.forEach(function(p){
+    if(!S.arenaBoard[p.name]) S.arenaBoard[p.name] = {matches:0,wins:0,total:0,best:0};
+    var rec = S.arenaBoard[p.name];
+    rec.matches++; rec.total += p.total; rec.best = Math.max(rec.best, p.total);
+  });
+  S.arenaBoard[sorted[0].name].wins++;
+  var html = '<div class="card"><div class="lvl">Friday Face-off · Final standings</div><h3 style="font-size:1.4rem;margin:6px 0">'+esc(sorted[0].name)+' takes the week</h3>';
+  html += '<div class="tblwrap" style="margin-top:10px"><table class="plain"><thead><tr><th>#</th><th>Inspector</th><th class="num">R1</th><th class="num">R2</th><th class="num">R3</th><th class="num">Total</th></tr></thead><tbody>';
+  sorted.forEach(function(p,i){ html += '<tr><td>'+(i+1)+'</td><td class="'+(i===0?'win':'')+'"><b>'+esc(p.name)+'</b></td><td class="num">'+(p.rounds[0]||0)+'</td><td class="num">'+(p.rounds[1]||0)+'</td><td class="num">'+(p.rounds[2]||0)+'</td><td class="num"><b>'+p.total+'</b></td></tr>'; });
+  html += '</tbody></table></div><div class="btnrow"><button class="btn" id="arena-again" type="button">Play another match</button></div></div>';
+  root.innerHTML = html;
+  renderArenaBoard();
+  $("arena-again").addEventListener("click", renderArenaSetup);
+}
+function renderArenaBoard(){
+  var tb = $("arena-board");
+  var names = Object.keys(S.arenaBoard);
+  if(!names.length){ tb.innerHTML = '<tr><td colspan="5" style="color:var(--ink3)">No matches played yet.</td></tr>'; return; }
+  tb.innerHTML = names.sort(function(a,b){ return S.arenaBoard[b].total - S.arenaBoard[a].total; }).map(function(n){
+    var r = S.arenaBoard[n];
+    return '<tr><td><b>'+esc(n)+'</b></td><td class="num">'+r.matches+'</td><td class="num">'+r.wins+'</td><td class="num">'+r.total+'</td><td class="num">'+r.best+'</td></tr>';
+  }).join("");
+}
+
+/* ================= PROFILE ================= */
+var MEDAL = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8a97a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="5"/><path d="M8.5 9.5 5 3h5l2 4 2-4h5l-3.5 6.5"/></svg>';
+function renderProfile(){
+  var r = rankFor(S.xp);
+  var next = RANKS[r.lvl] || null;
+  var html = '<div class="kv"><span>Title</span><b>'+esc(r.title)+' (Level '+r.lvl+')</b></div>';
+  html += '<div class="kv"><span>Experience</span><b>'+S.xp.toLocaleString("en-IN")+' XP</b></div>';
+  html += '<div class="kv"><span>Next rank</span><b>'+(next? esc(next.title)+' at '+next.min.toLocaleString("en-IN")+' XP' : 'Top rank reached')+'</b></div>';
+  html += '<div class="kv"><span>Cases closed</span><b>'+Object.keys(S.completed).length+' / 16</b></div>';
+  html += '<div class="kv"><span>Flags found (cumulative)</span><b>'+S.flagsTotal+'</b></div>';
+  html += '<div class="kv"><span>Badges earned</span><b>'+Object.keys(S.badges).length+' / 9</b></div>';
+  $("profile-stats").innerHTML = html;
+  var all = CAMPAIGN.concat(VARIANTS).concat(REAL.map(function(c){ return {id:c.id, name:c.name}; }));
+  var ch = "";
+  all.forEach(function(c){
+    ch += '<div class="kv"><span>'+esc(c.name)+'</span><b>'+(S.best[c.id] ? S.best[c.id]+' pts best' : '—')+'</b></div>';
+  });
+  $("profile-cases").innerHTML = ch;
+  $("badge-gallery").innerHTML = BADGES.map(function(b){
+    var earned = !!S.badges[b.id];
+    return '<div class="badge'+(earned?' earned':'')+'"><div class="medal">'+MEDAL+'</div><div class="bn">'+esc(b.name)+'</div><div class="bd">'+esc(b.desc)+(earned?'':' · Locked')+'</div></div>';
+  }).join("");
+}
+
+/* ================= INIT ================= */
+renderCampaign(); renderLibrary(); renderCalibration(); renderFree(); renderArenaSetup(); renderArenaBoard(); refreshHUD();
+</script>
+</body>
+</html>
