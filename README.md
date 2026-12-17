@@ -38,6 +38,21 @@ The framework was applied to six real cases, scored from the primary filings (S-
 | Jio Platforms | India (2026) | **69/100** | Qualified | Live case — listed Oct 2026, +21% on debut |
 | Alibaba | US (2014) | **81/100** | Strong Buy | $25B IPO; strong long-term performance |
 
+## Play it
+
+`index.html` is a working version of the platform: a single self-contained page with no build step or server. Open it in any browser, or serve it with GitHub Pages (Settings → Pages → deploy from the `main` branch, root folder).
+
+What you can play:
+
+- **Campaign:** six fictional IPOs of rising difficulty, plus four replay variants. Each file holds real red flags, decoys and one hidden flag.
+- **Case player:** read the financials and prospectus notes, flag what matters, score the four dimensions, then call a verdict and confidence level.
+- **Debrief:** a score out of 1,000 (red flags 300 · score accuracy 300 · verdict 200 · analysis 200), with every missed flag explained.
+- **Sandbox:** a blind replay of the six real IPOs with outcomes revealed afterwards, a weight calibration lab and a free scorecard.
+- **Arena:** a pass-the-device multiplayer face-off with a leaderboard.
+- **Profile:** XP, seven inspector ranks and nine badges.
+
+Progress (XP, badges, case records and the Arena leaderboard) is saved in your browser and can be cleared from the Profile tab.
+
 ## What's in the submission
 
 The document in this repository is the complete design blueprint:
@@ -57,6 +72,7 @@ Primary filings first: SEBI and SEC EDGAR prospectuses, NSE/BSE listing data, MC
 
 | File | Description |
 |---|---|
+| `index.html` | The playable platform: campaign, case player, debrief, sandbox, arena and profile |
 | `IPO_Quality_Inspector_Submission.docx` | The full submission document — framework, case studies, simulation design, scoring engine and business model |
 | `README.md` | This file |
 

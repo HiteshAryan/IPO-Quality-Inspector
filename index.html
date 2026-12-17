@@ -297,7 +297,7 @@ footer{border-top:1px solid var(--line);margin-top:10px}
     <h2 class="sec">Arena — Friday Face-off</h2>
     <p class="lede">Pass-and-play for 2–4 inspectors on one device. Three rounds, three anonymised real cases. Each inspector scores privately; the reveal shows who read the filing best. Points follow the accuracy scale: closeness to benchmark (300) plus the right verdict call (200).</p>
     <div id="arena-root"></div>
-    <h3 class="sub">All-time leaderboard (this device, this session)</h3>
+    <h3 class="sub">All-time leaderboard (saved on this device)</h3>
     <div class="tblwrap"><table class="plain"><thead><tr><th>Inspector</th><th class="num">Matches</th><th class="num">Wins</th><th class="num">Total points</th><th class="num">Best match</th></tr></thead><tbody id="arena-board"><tr><td colspan="5" style="color:var(--ink3)">No matches played yet.</td></tr></tbody></table></div>
   </section>
 
@@ -352,7 +352,7 @@ footer{border-top:1px solid var(--line);margin-top:10px}
   <!-- PROFILE -->
   <section class="view" id="view-profile">
     <h2 class="sec">Inspector profile</h2>
-    <p class="lede">Your record at Veritas Capital Research — kept in this page session.</p>
+    <p class="lede">Your record at Veritas Capital Research — saved in this browser, so it is still here when you come back.</p>
     <div class="grid two">
       <div class="card">
         <h3 class="sub" style="margin-top:0">Service record</h3>
@@ -365,6 +365,7 @@ footer{border-top:1px solid var(--line);margin-top:10px}
     </div>
     <h3 class="sub">Badge gallery</h3>
     <div class="badges" id="badge-gallery"></div>
+    <div class="btnrow" style="margin-top:18px"><button class="btn ghost" id="profile-reset" type="button">Reset all progress</button></div>
   </section>
 </main>
 
@@ -701,11 +702,29 @@ var REAL = [
   library:"A qualified yes: three years of growing profit and nil OFS, tempered by group RPT volumes and a long capex cycle. The market agreed — +21% on debut."}
 ];
 
-/* ================= STATE (page session only) ================= */
-var S = {
-  xp:0, flagsTotal:0, badges:{}, best:{}, completed:{}, plays:{},
-  arenaBoard:{}, lastDebrief:null
-};
+/* ================= STATE (saved in this browser) ================= */
+var STORE_KEY = "ipo-quality-inspector:v1";
+function freshState(){
+  return { xp:0, flagsTotal:0, badges:{}, best:{}, completed:{}, plays:{}, arenaBoard:{}, lastDebrief:null };
+}
+function loadState(){
+  var s = freshState();
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if(saved && typeof saved === "object"){
+      ["xp","flagsTotal"].forEach(function(k){ if(typeof saved[k] === "number") s[k] = saved[k]; });
+      ["badges","best","completed","plays","arenaBoard"].forEach(function(k){ if(saved[k] && typeof saved[k] === "object") s[k] = saved[k]; });
+    }
+  } catch(e){ /* storage blocked or corrupt: start fresh */ }
+  return s;
+}
+function saveState(){
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({ xp:S.xp, flagsTotal:S.flagsTotal, badges:S.badges, best:S.best,
+      completed:S.completed, plays:S.plays, arenaBoard:S.arenaBoard }));
+  } catch(e){ /* private mode or storage full: progress lasts for this session only */ }
+}
+var S = loadState();
 var play = null; /* current case session */
 var arena = null;
 
@@ -955,7 +974,7 @@ function submitCase(){
   S.lastDebrief = { c:c, kind:play.kind, scores:play.scores.slice(), comp:comp, benchTotal:benchTotal, benchRec:benchRec,
     flagPts:flagPts, accPts:accPts, recPts:recPts, anaPts:anaPts, total:total, xpGain:xpGain,
     found:found, missed:missed, rec:play.rec, conf:play.conf, words:words, reasonCount:reasonCount, calib:calib, newBadges:newBadges };
-  refreshHUD(); renderDebrief(); showView("debrief");
+  saveState(); refreshHUD(); renderDebrief(); showView("debrief");
 }
 
 function renderDebrief(){
@@ -1142,6 +1161,7 @@ function renderArenaFinal(){
     rec.matches++; rec.total += p.total; rec.best = Math.max(rec.best, p.total);
   });
   S.arenaBoard[sorted[0].name].wins++;
+  saveState();
   var html = '<div class="card"><div class="lvl">Friday Face-off · Final standings</div><h3 style="font-size:1.4rem;margin:6px 0">'+esc(sorted[0].name)+' takes the week</h3>';
   html += '<div class="tblwrap" style="margin-top:10px"><table class="plain"><thead><tr><th>#</th><th>Inspector</th><th class="num">R1</th><th class="num">R2</th><th class="num">R3</th><th class="num">Total</th></tr></thead><tbody>';
   sorted.forEach(function(p,i){ html += '<tr><td>'+(i+1)+'</td><td class="'+(i===0?'win':'')+'"><b>'+esc(p.name)+'</b></td><td class="num">'+(p.rounds[0]||0)+'</td><td class="num">'+(p.rounds[1]||0)+'</td><td class="num">'+(p.rounds[2]||0)+'</td><td class="num"><b>'+p.total+'</b></td></tr>'; });
@@ -1183,6 +1203,14 @@ function renderProfile(){
     return '<div class="badge'+(earned?' earned':'')+'"><div class="medal">'+MEDAL+'</div><div class="bn">'+esc(b.name)+'</div><div class="bd">'+esc(b.desc)+(earned?'':' · Locked')+'</div></div>';
   }).join("");
 }
+
+$("profile-reset").addEventListener("click", function(){
+  if(!window.confirm("Reset all XP, badges, case records and the Arena leaderboard on this device? This cannot be undone.")) return;
+  S = freshState();
+  try { localStorage.removeItem(STORE_KEY); } catch(e){}
+  renderCampaign(); renderArenaBoard(); renderProfile(); refreshHUD();
+  toast("Progress reset.");
+});
 
 /* ================= INIT ================= */
 renderCampaign(); renderLibrary(); renderCalibration(); renderFree(); renderArenaSetup(); renderArenaBoard(); refreshHUD();
